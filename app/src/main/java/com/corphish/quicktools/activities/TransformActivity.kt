@@ -416,6 +416,7 @@ private fun TransformOptionsDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = secondaryFunctionTextInputType.toKeyboardType()),
                     label = stringResource(id = secondaryFunctionTextLabel),
                     singleLine = true,
+                    highlighted = true,
                 )
             }
         }
