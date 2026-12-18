@@ -1,0 +1,47 @@
+version: 2
+
+updates:
+  # Gradle dependencies and plugins (resolved from gradle/libs.versions.toml)
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "gradle"
+    labels:
+      - "dependencies"
+    groups:
+      # Kotlin and KSP versions are coupled, so they must be bumped together
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+      androidx:
+        patterns:
+          - "androidx.*"
+      hilt:
+        patterns:
+          - "com.google.dagger*"
+      testing:
+        patterns:
+          - "junit*"
+          - "io.mockk*"
+          - "org.robolectric*"
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+
+  # GitHub Actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    commit-message:
+      prefix: "actions"
+    labels:
+      - "dependencies"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
