@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +36,7 @@ import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.common.FormDialog
 import com.corphish.quicktools.ui.common.SectionLabel
@@ -345,18 +345,16 @@ fun TemplateDialog(
         confirmEnabled = name.isNotBlank() && value.isNotBlank(),
         dismissText = stringResource(android.R.string.cancel),
     ) {
-        OutlinedTextField(
+        AppTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text(stringResource(R.string.template_name)) },
-            modifier = Modifier.fillMaxWidth()
+            label = stringResource(R.string.template_name),
         )
         Spacer(modifier = Modifier.height(spacing.s))
-        OutlinedTextField(
+        AppTextField(
             value = value,
             onValueChange = { value = it },
-            label = { Text(stringResource(R.string.template_value)) },
-            modifier = Modifier.fillMaxWidth()
+            label = stringResource(R.string.template_value),
         )
         Spacer(modifier = Modifier.height(spacing.l))
         SettingsSection(title = stringResource(R.string.template_type)) {

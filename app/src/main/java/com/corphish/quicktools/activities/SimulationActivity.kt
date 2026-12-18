@@ -27,7 +27,7 @@ import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CardTextField
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.CompactLandscapeLayout
 import com.corphish.quicktools.ui.common.FocusedLastWord
 import com.corphish.quicktools.ui.common.SectionLabel
@@ -181,7 +181,7 @@ fun SimulationInputSection(
                 .padding(bottom = TabotaboTheme.dimensions.spacing.s)
                 .testTag("input_label")
         )
-        CardTextField(
+        AppTextField(
             value = text,
             onValueChange = onValueChange,
             modifier = Modifier

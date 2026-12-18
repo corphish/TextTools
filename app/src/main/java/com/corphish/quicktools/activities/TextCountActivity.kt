@@ -43,7 +43,7 @@ import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CardTextField
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.PieChart
 import com.corphish.quicktools.ui.common.PieChartData
 import com.corphish.quicktools.ui.common.SectionLabel
@@ -168,7 +168,7 @@ fun TextCount(
  */
 @Composable
 fun InputSection(text: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    CardTextField(
+    AppTextField(
         value = text,
         onValueChange = onValueChange,
         modifier = modifier

@@ -1,10 +1,12 @@
 package com.corphish.quicktools.ui.common
 
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -12,12 +14,13 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tabotabo.ui.surface.GlowCard
 import com.tabotabo.ui.text.EmphasisTextScope
 import com.tabotabo.ui.theme.TabotaboTheme
 import com.tabotabo.ui.typography.body
@@ -111,24 +114,46 @@ fun EmphasisTextScope.FocusedLastWord(text: String) {
     FocusedText(last)
 }
 
+/** Corner radius of [AppTextField]. */
+private val TextFieldCornerRadius = 16.dp
+
+/** Shadow elevation of [AppTextField]. */
+private val TextFieldElevation = 1.dp
+
+/** Container fill alpha of [AppTextField]; very muted. */
+private const val FIELD_FILL_ALPHA = 0.08f
+
+/** Container fill alpha of a highlighted [AppTextField]. */
+private const val FIELD_FILL_HIGHLIGHTED_ALPHA = 0.16f
+
+/** Alpha of the hint (placeholder, label, suffix) text; between the fill and the entered text. */
+private const val FIELD_HINT_ALPHA = 0.6f
+
+/** Alpha applied to a disabled field's hint and text. */
+private const val FIELD_DISABLED_ALPHA = 0.4f
+
 /**
- * Material3 text field without its own container or indicator, placed inside an outlined card.
+ * Filled, rounded text field in the primary hue: a very muted fill, a more prominent hint and the
+ * most prominent entered text. Has rounded corners, a soft shadow and no indicator line.
  *
  * @param value Current text.
  * @param onValueChange Called when the user edits the text.
- * @param modifier Modifier for the card.
- * @param textFieldModifier Modifier for the text field itself (e.g. a test tag).
+ * @param modifier Modifier for the field.
+ * @param textFieldModifier Extra modifier for the field (e.g. a test tag), applied after [modifier].
  * @param label Optional floating label.
  * @param placeholder Optional placeholder shown while empty.
  * @param singleLine Whether the field is limited to one line.
- * @param highlighted Whether the card glows.
+ * @param highlighted Whether the fill is intensified, e.g. to signal matches.
+ * @param enabled Whether the field accepts input.
+ * @param isError Whether the field shows its error state.
+ * @param supportingText Optional text under the field, e.g. an error message.
  * @param suffix Optional trailing content inside the field.
  * @param visualTransformation Transformation applied to the shown text.
  * @param keyboardOptions Keyboard configuration.
  * @param textStyle Style of the entered text.
  */
 @Composable
-fun CardTextField(
+fun AppTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -137,36 +162,76 @@ fun CardTextField(
     placeholder: String? = null,
     singleLine: Boolean = false,
     highlighted: Boolean = false,
+    enabled: Boolean = true,
+    isError: Boolean = false,
+    supportingText: String? = null,
     suffix: (@Composable () -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     textStyle: TextStyle = LocalTextStyle.current,
 ) {
-    val transparent = Color.Transparent
+    val primary = TabotaboTheme.colors.primary
+    val error = MaterialTheme.colorScheme.error
+    val fill = primary.copy(alpha = if (highlighted) FIELD_FILL_HIGHLIGHTED_ALPHA else FIELD_FILL_ALPHA)
+    val hint = primary.copy(alpha = FIELD_HINT_ALPHA)
+    val colors = TextFieldDefaults.colors(
+        focusedTextColor = primary,
+        unfocusedTextColor = primary,
+        disabledTextColor = primary.copy(alpha = FIELD_DISABLED_ALPHA),
+        errorTextColor = primary,
+        focusedContainerColor = fill,
+        unfocusedContainerColor = fill,
+        disabledContainerColor = primary.copy(alpha = FIELD_FILL_ALPHA / 2),
+        errorContainerColor = error.copy(alpha = FIELD_FILL_ALPHA),
+        cursorColor = primary,
+        errorCursorColor = error,
+        focusedIndicatorColor = Color.Transparent,
+        unfocusedIndicatorColor = Color.Transparent,
+        disabledIndicatorColor = Color.Transparent,
+        errorIndicatorColor = Color.Transparent,
+        focusedLabelColor = primary,
+        unfocusedLabelColor = hint,
+        disabledLabelColor = hint.copy(alpha = FIELD_DISABLED_ALPHA),
+        errorLabelColor = error,
+        focusedPlaceholderColor = hint,
+        unfocusedPlaceholderColor = hint,
+        disabledPlaceholderColor = hint.copy(alpha = FIELD_DISABLED_ALPHA),
+        errorPlaceholderColor = hint,
+        focusedSuffixColor = hint,
+        unfocusedSuffixColor = hint,
+        disabledSuffixColor = hint.copy(alpha = FIELD_DISABLED_ALPHA),
+        errorSuffixColor = error,
+        focusedSupportingTextColor = hint,
+        unfocusedSupportingTextColor = hint,
+        disabledSupportingTextColor = hint.copy(alpha = FIELD_DISABLED_ALPHA),
+        errorSupportingTextColor = error,
+    )
 
-    GlowCard(modifier = modifier, highlighted = highlighted, contentPadding = PaddingValues()) {
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = textFieldModifier.fillMaxWidth(),
-            label = label?.let { { Text(it) } },
-            placeholder = placeholder?.let { { Text(it) } },
-            singleLine = singleLine,
-            suffix = suffix,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-            textStyle = textStyle,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = transparent,
-                unfocusedContainerColor = transparent,
-                disabledContainerColor = transparent,
-                errorContainerColor = transparent,
-                focusedIndicatorColor = transparent,
-                unfocusedIndicatorColor = transparent,
-                disabledIndicatorColor = transparent,
-            ),
-        )
-    }
+    val shape = RoundedCornerShape(TextFieldCornerRadius)
+
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        // The opaque background keeps the shadow from showing through the translucent fill
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(modifier)
+            .then(textFieldModifier)
+            .shadow(if (enabled) TextFieldElevation else 0.dp, shape)
+            .background(TabotaboTheme.colors.background, shape),
+        enabled = enabled,
+        isError = isError,
+        label = label?.let { { Text(it) } },
+        placeholder = placeholder?.let { { Text(it) } },
+        supportingText = supportingText?.let { { Text(it) } },
+        singleLine = singleLine,
+        suffix = suffix,
+        visualTransformation = visualTransformation,
+        keyboardOptions = keyboardOptions,
+        textStyle = textStyle,
+        shape = shape,
+        colors = colors,
+    )
 }
 
 /**

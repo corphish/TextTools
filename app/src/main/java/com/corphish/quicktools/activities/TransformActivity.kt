@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +59,7 @@ import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CardTextField
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.CompactLandscapeLayout
 import com.corphish.quicktools.ui.common.FormDialog
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
@@ -248,7 +247,7 @@ private fun TransformTextArea(
     var lastReadOnlyToastAt by remember { mutableLongStateOf(0L) }
     val text = if (showPreview) previewText else inputText
 
-    CardTextField(
+    AppTextField(
         value = text,
         onValueChange = {
             if (showPreview) {
@@ -410,14 +409,13 @@ private fun TransformOptionsDialog(
             }
 
             if (secondaryFunctionTextVisible) {
-                OutlinedTextField(
+                AppTextField(
                     value = secondaryFunctionText,
                     enabled = secondaryFunctionTextEnabled,
                     onValueChange = { viewModel.setSecondaryText(it) },
                     keyboardOptions = KeyboardOptions(keyboardType = secondaryFunctionTextInputType.toKeyboardType()),
-                    label = { Text(stringResource(id = secondaryFunctionTextLabel)) },
+                    label = stringResource(id = secondaryFunctionTextLabel),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

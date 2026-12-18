@@ -37,7 +37,7 @@ import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CardTextField
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.SectionLabel
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
 import com.corphish.quicktools.ui.common.walkthrough.walkthroughTarget
@@ -295,7 +295,7 @@ fun NumberInputSection(
     val spacing = TabotaboTheme.dimensions.spacing
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.m)) {
-        CardTextField(
+        AppTextField(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier

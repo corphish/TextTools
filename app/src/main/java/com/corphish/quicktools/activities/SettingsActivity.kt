@@ -23,7 +23,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.data.Constants
 import com.corphish.quicktools.repository.AppMode
 import com.corphish.quicktools.ui.common.AppScreenHeader
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.LocalHueState
@@ -283,21 +283,15 @@ fun TextSettings(settingsViewModel: SettingsViewModel) {
             onCheckedChange = settingsViewModel::updatePrependCountryCodeEnabled,
         )
 
-        OutlinedTextField(
+        val showCountryCodeError = prependCountryCodeEnabled && !prependCountryCodeIsValid
+        AppTextField(
             value = prependCountryCode ?: "",
-            onValueChange = {
-                settingsViewModel.updatePrependCountryCode(it)
-            },
-            label = { Text(stringResource(id = R.string.preset_country_code)) },
-            modifier = Modifier.fillMaxWidth(),
+            onValueChange = settingsViewModel::updatePrependCountryCode,
+            label = stringResource(id = R.string.preset_country_code),
             enabled = prependCountryCodeEnabled,
-            isError = prependCountryCodeEnabled && !prependCountryCodeIsValid,
+            isError = showCountryCodeError,
             singleLine = true,
-            supportingText = {
-                if (prependCountryCodeEnabled && !prependCountryCodeIsValid) {
-                    Text(text = stringResource(id = R.string.invalid_country_code))
-                }
-            }
+            supportingText = if (showCountryCodeError) stringResource(id = R.string.invalid_country_code) else null,
         )
     }
 }

@@ -36,7 +36,7 @@ import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CardTextField
+import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
 import com.corphish.quicktools.ui.common.walkthrough.walkthroughTarget
 import com.corphish.quicktools.ui.theme.AppTheme
@@ -140,7 +140,7 @@ fun FindAndReplace(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_FIND),
                 ) {
-                    CardTextField(
+                    AppTextField(
                         value = findText,
                         onValueChange = { viewModel.setFindText(it) },
                         modifier = Modifier.weight(1f),
@@ -161,7 +161,7 @@ fun FindAndReplace(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REPLACE),
                 ) {
-                    CardTextField(
+                    AppTextField(
                         value = replaceText,
                         onValueChange = { viewModel.setReplaceText(it) },
                         modifier = Modifier.weight(1f),
@@ -192,7 +192,7 @@ fun FindAndReplace(
         },
         landscapePaneArrangement = Arrangement.Bottom,
     ) {
-        CardTextField(
+        AppTextField(
             value = mainTextState,
             onValueChange = { viewModel.updateMainText(it) },
             modifier = Modifier
