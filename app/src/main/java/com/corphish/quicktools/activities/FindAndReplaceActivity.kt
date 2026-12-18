@@ -120,6 +120,7 @@ fun FindAndReplace(
     val counterTotal by viewModel.counterTotal.collectAsState()
     val findRanges by viewModel.findRanges.collectAsState()
     val ignoreCase by viewModel.ignoreCase.collectAsState()
+    val wholeWord by viewModel.wholeWord.collectAsState()
     val useRegex by viewModel.useRegex.collectAsState()
     val patternValidation by viewModel.patternValidation.collectAsState()
     val undoState by viewModel.undoState.collectAsState()
@@ -183,6 +184,7 @@ fun FindAndReplace(
                 ActionButtons(
                     viewModel = viewModel,
                     ignoreCase = ignoreCase,
+                    wholeWord = wholeWord,
                     useRegex = useRegex,
                     undoState = undoState,
                     redoState = redoState,
@@ -289,6 +291,7 @@ fun ReplaceButtons(
  *
  * @param viewModel Applies the actions.
  * @param ignoreCase Whether matching ignores case.
+ * @param wholeWord Whether matches must be whole words.
  * @param useRegex Whether the find text is a regular expression.
  * @param undoState Whether undo is available.
  * @param redoState Whether redo is available.
@@ -299,6 +302,7 @@ fun ReplaceButtons(
 fun ActionButtons(
     viewModel: TextReplacementViewModel,
     ignoreCase: Boolean,
+    wholeWord: Boolean,
     useRegex: Boolean,
     undoState: Boolean,
     redoState: Boolean,
@@ -317,6 +321,12 @@ fun ActionButtons(
                 selected = ignoreCase,
                 onClick = { viewModel.setIgnoreCase(!ignoreCase) },
                 modifier = Modifier.testTag("ignore_case_button")
+            )
+            SelectablePill(
+                text = stringResource(R.string.whole_word),
+                selected = wholeWord,
+                onClick = { viewModel.setWholeWord(!wholeWord) },
+                modifier = Modifier.testTag("whole_word_button")
             )
             SelectablePill(
                 text = stringResource(R.string.use_regex),

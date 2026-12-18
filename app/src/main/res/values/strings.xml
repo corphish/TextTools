@@ -93,6 +93,7 @@
     <string name="replace">Replace</string>
     <string name="find">Find</string>
     <string name="ignore_case">Ignore case</string>
+    <string name="whole_word">Whole word</string>
     <string name="use_regex">Regex</string>
     <string name="undo">Undo</string>
     <string name="save">Save</string>

@@ -245,6 +245,43 @@ class TextFunctionsTest {
     }
 
     @Test
+    fun testFindOccurrences_WholeWord() {
+        val options = FindOptions(wholeWord = true)
+        val res = textFunctions.findOccurrences("and sand andy, (and) and_x and", "and", options)
+        assertEquals(listOf(TextRange(0, 3), TextRange(15, 18), TextRange(27, 30)), res)
+    }
+
+    @Test
+    fun testFindOccurrences_WholeWordWithSymbolEdges() {
+        val options = FindOptions(wholeWord = true)
+        assertEquals(listOf(TextRange(4, 6)), textFunctions.findOccurrences("a\$5 \$5 x\$5", "\$5", options))
+        assertEquals(2, textFunctions.findOccurrences("pay \$5, \$5.", "\$5", options).size)
+    }
+
+    @Test
+    fun testFindOccurrences_WholeWordIgnoreCaseAndRegex() {
+        val options = FindOptions(ignoreCase = true, wholeWord = true, useRegex = true)
+        assertEquals(listOf(TextRange(0, 3), TextRange(4, 7)), textFunctions.findOccurrences("Cat cat cats", "c.t", options))
+    }
+
+    @Test
+    fun testFindOccurrences_WholeWordRegexAlternation() {
+        val options = FindOptions(wholeWord = true, useRegex = true)
+        assertEquals(listOf(TextRange(0, 1), TextRange(2, 3)), textFunctions.findOccurrences("a b ab", "a|b", options))
+    }
+
+    @Test
+    fun testReplaceAll_WholeWord() {
+        assertEquals("x sand x", textFunctions.replaceAll("and sand and", "and", "x", FindOptions(wholeWord = true)))
+    }
+
+    @Test
+    fun testValidatePattern_WholeWordDoesNotHideMalformedPattern() {
+        val options = FindOptions(wholeWord = true, useRegex = true)
+        assertNotNull(textFunctions.validatePattern("ab", "a)|(b", "x", options).findError)
+    }
+
+    @Test
     fun testChangeCase() {
         val text = "hello world"
         assertEquals("HELLO WORLD", textFunctions.changeCase(text, 0))

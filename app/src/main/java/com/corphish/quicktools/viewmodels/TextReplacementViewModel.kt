@@ -58,6 +58,11 @@ class TextReplacementViewModel @Inject constructor(
         SharingStarted.Eagerly,
         false
     )
+    val wholeWord = findOptions.map { it.wholeWord }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        false
+    )
     val useRegex = findOptions.map { it.useRegex }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
@@ -143,6 +148,11 @@ class TextReplacementViewModel @Inject constructor(
 
     fun setIgnoreCase(state: Boolean) {
         _findOptions.update { it.copy(ignoreCase = state) }
+        resetCounter()
+    }
+
+    fun setWholeWord(state: Boolean) {
+        _findOptions.update { it.copy(wholeWord = state) }
         resetCounter()
     }
 

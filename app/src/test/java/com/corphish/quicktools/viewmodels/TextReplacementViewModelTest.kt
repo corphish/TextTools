@@ -159,6 +159,22 @@ class TextReplacementViewModelTest {
     }
 
     @Test
+    fun testWholeWordToggle() = runTest {
+        backgroundScope.launch { viewModel.counterTotal.collect() }
+        backgroundScope.launch { viewModel.wholeWord.collect() }
+
+        viewModel.initializeWith("and sand")
+        viewModel.setFindText("and")
+        runCurrent()
+        assertEquals(2, viewModel.counterTotal.value)
+
+        viewModel.setWholeWord(true)
+        runCurrent()
+        assertTrue(viewModel.wholeWord.value)
+        assertEquals(1, viewModel.counterTotal.value)
+    }
+
+    @Test
     fun testUndoRedo() = runTest {
         backgroundScope.launch { viewModel.mainText.collect() }
         backgroundScope.launch { viewModel.undoState.collect() }

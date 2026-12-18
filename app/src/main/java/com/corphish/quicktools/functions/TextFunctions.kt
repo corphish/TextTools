@@ -254,7 +254,9 @@ class TextFunctions @Inject constructor() {
 
     /**
      * Builds the [Regex] that matches [findText] under the given [options]. The search text is
-     * matched literally unless [FindOptions.useRegex] is set.
+     * matched literally unless [FindOptions.useRegex] is set. With [FindOptions.wholeWord] the
+     * match is bounded by anything but letters, digits and underscores (rather than `\b`, so
+     * it also works for search text that starts or ends with a symbol, such as "$5").
      *
      * @param findText The text or pattern to search for.
      * @param options Matching options.
@@ -262,7 +264,13 @@ class TextFunctions @Inject constructor() {
      */
     private fun buildFindRegex(findText: String, options: FindOptions): Regex {
         val regexOptions = if (options.ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
-        return Regex(if (options.useRegex) findText else Regex.escape(findText), regexOptions)
+
+        // Compile a user pattern on its own first, so that wrapping it for whole word matching
+        // cannot make a malformed pattern look valid (e.g. "a)|(b").
+        if (options.useRegex) Regex(findText, regexOptions)
+
+        val pattern = if (options.useRegex) findText else Regex.escape(findText)
+        return Regex(if (options.wholeWord) "$WORD_START(?:$pattern)$WORD_END" else pattern, regexOptions)
     }
 
     /**
@@ -285,6 +293,14 @@ class TextFunctions @Inject constructor() {
      */
     private fun toMatcherReplacement(replacement: String, options: FindOptions) =
         if (options.useRegex) replacement else Matcher.quoteReplacement(replacement)
+
+    private companion object {
+        /** Matches only where the previous character is not a letter, digit or underscore. */
+        const val WORD_START = "(?<![\\p{L}\\p{N}_])"
+
+        /** Matches only where the next character is not a letter, digit or underscore. */
+        const val WORD_END = "(?![\\p{L}\\p{N}_])"
+    }
 
     /**
      * Finds occurrences of a string in another string. Empty matches are ignored, and a
