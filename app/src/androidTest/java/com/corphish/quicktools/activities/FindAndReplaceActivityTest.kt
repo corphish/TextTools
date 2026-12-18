@@ -131,4 +131,23 @@ class FindAndReplaceActivityTest {
             assert(scenario.state.isAtLeast(Lifecycle.State.STARTED))
         }
     }
+
+    @Test
+    fun testReplaceAllWithEmptyReplacementRemovesMatches() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "a-b-c")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input")
+                .performTextInput("-")
+
+            // The replace field is left empty
+            composeTestRule.onNodeWithTag("replace_all_button")
+                .performClick()
+
+            composeTestRule.onNodeWithTag("main_input")
+                .assertTextContains("abc")
+        }
+    }
 }

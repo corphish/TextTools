@@ -78,6 +78,26 @@ class TextReplacementViewModelTest {
     }
 
     @Test
+    fun testReplaceWithEmptyTextRemovesMatches() = runTest {
+        backgroundScope.launch { viewModel.mainText.collect() }
+        backgroundScope.launch { viewModel.findRanges.collect() }
+
+        viewModel.initializeWith("hello world hello")
+        viewModel.setFindText("hello ")
+        runCurrent()
+
+        viewModel.replaceFirst()
+        runCurrent()
+        assertEquals("world hello", viewModel.mainText.value)
+
+        viewModel.setFindText("hello")
+        runCurrent()
+        viewModel.replaceAll()
+        runCurrent()
+        assertEquals("world ", viewModel.mainText.value)
+    }
+
+    @Test
     fun testReplaceAll() = runTest {
         backgroundScope.launch { viewModel.mainText.collect() }
         backgroundScope.launch { viewModel.findRanges.collect() }

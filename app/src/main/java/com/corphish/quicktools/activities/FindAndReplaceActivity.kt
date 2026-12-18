@@ -178,7 +178,7 @@ fun FindAndReplace(
                         isError = patternValidation.replaceError != null,
                         supportingText = patternValidation.replaceError,
                     )
-                    ReplaceButtons(viewModel, replaceText, counterTotal, patternValidation.isValid)
+                    ReplaceButtons(viewModel, counterTotal, patternValidation.isValid)
                 }
 
                 ActionButtons(
@@ -248,10 +248,9 @@ fun FindButtons(viewModel: TextReplacementViewModel, findText: String, modifier:
 }
 
 /**
- * Replace current / replace all buttons.
+ * Replace current / replace all buttons. An empty replacement is allowed, and removes the matches.
  *
  * @param viewModel Performs the replacements.
- * @param replaceText Replacement text; buttons are disabled while it is empty.
  * @param counterTotal Number of matches; buttons are disabled when there are none.
  * @param patternIsValid Whether the pattern and replacement are usable; buttons are disabled when not.
  * @param modifier Modifier for the row.
@@ -259,12 +258,11 @@ fun FindButtons(viewModel: TextReplacementViewModel, findText: String, modifier:
 @Composable
 fun ReplaceButtons(
     viewModel: TextReplacementViewModel,
-    replaceText: String,
     counterTotal: Int,
     patternIsValid: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val enabled = replaceText.isNotEmpty() && counterTotal > 0 && patternIsValid
+    val enabled = counterTotal > 0 && patternIsValid
 
     Row(modifier = modifier) {
         IconAction(
