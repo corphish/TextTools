@@ -3,9 +3,11 @@ package com.corphish.quicktools.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.corphish.quicktools.data.FindOptions
+import com.corphish.quicktools.data.PatternValidation
 import com.corphish.quicktools.repository.TextReplacementRepository
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
+import com.corphish.quicktools.usecases.ValidatePatternUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +23,7 @@ class TextReplacementViewModel @Inject constructor(
     private val textReplacementRepository: TextReplacementRepository,
     private val findOccurrencesUseCase: FindOccurrencesUseCase,
     private val replaceTextUseCase: ReplaceTextUseCase,
+    private val validatePatternUseCase: ValidatePatternUseCase,
 ) : ViewModel() {
 
     // Main text state from repository
@@ -55,6 +58,11 @@ class TextReplacementViewModel @Inject constructor(
         SharingStarted.Eagerly,
         false
     )
+    val useRegex = findOptions.map { it.useRegex }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        false
+    )
 
     // Counter states
     private val _counterIndex = MutableStateFlow(0)
@@ -72,6 +80,16 @@ class TextReplacementViewModel @Inject constructor(
             emptyList()
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Whether the pattern and the replacement are usable
+    val patternValidation = combine(
+        textReplacementRepository.state,
+        _findText,
+        _replaceText,
+        _findOptions
+    ) { state, findText, replaceText, options ->
+        validatePatternUseCase.execute(state.currentText, findText, replaceText, options)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, PatternValidation())
 
     val counterTotal = findRanges.map { it.size }.stateIn(
         viewModelScope,
@@ -104,7 +122,7 @@ class TextReplacementViewModel @Inject constructor(
         val ranges = findRanges.value
         val index = _counterIndex.value
         if (ranges.isNotEmpty() && index < ranges.size) {
-            replaceTextUseCase.replaceOne(ranges[index], _replaceText.value)
+            replaceTextUseCase.replaceOne(ranges[index], _findText.value, _replaceText.value, _findOptions.value)
             resetCounter()
         }
     }
@@ -125,6 +143,11 @@ class TextReplacementViewModel @Inject constructor(
 
     fun setIgnoreCase(state: Boolean) {
         _findOptions.update { it.copy(ignoreCase = state) }
+        resetCounter()
+    }
+
+    fun setUseRegex(state: Boolean) {
+        _findOptions.update { it.copy(useRegex = state) }
         resetCounter()
     }
 

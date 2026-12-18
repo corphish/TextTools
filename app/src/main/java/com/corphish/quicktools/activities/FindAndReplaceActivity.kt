@@ -8,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -118,6 +120,8 @@ fun FindAndReplace(
     val counterTotal by viewModel.counterTotal.collectAsState()
     val findRanges by viewModel.findRanges.collectAsState()
     val ignoreCase by viewModel.ignoreCase.collectAsState()
+    val useRegex by viewModel.useRegex.collectAsState()
+    val patternValidation by viewModel.patternValidation.collectAsState()
     val undoState by viewModel.undoState.collectAsState()
     val redoState by viewModel.redoState.collectAsState()
 
@@ -148,6 +152,8 @@ fun FindAndReplace(
                         label = stringResource(id = R.string.find),
                         singleLine = true,
                         highlighted = counterTotal > 0,
+                        isError = patternValidation.findError != null,
+                        supportingText = patternValidation.findError,
                         suffix = {
                             if (findText.isNotEmpty()) {
                                 Text(text = "(${minOf(counterTotal, counterIndex + 1)}/$counterTotal)")
@@ -168,13 +174,16 @@ fun FindAndReplace(
                         textFieldModifier = Modifier.testTag("replace_input"),
                         label = stringResource(id = R.string.replace),
                         singleLine = true,
+                        isError = patternValidation.replaceError != null,
+                        supportingText = patternValidation.replaceError,
                     )
-                    ReplaceButtons(viewModel, replaceText, counterTotal)
+                    ReplaceButtons(viewModel, replaceText, counterTotal, patternValidation.isValid)
                 }
 
                 ActionButtons(
                     viewModel = viewModel,
                     ignoreCase = ignoreCase,
+                    useRegex = useRegex,
                     undoState = undoState,
                     redoState = redoState,
                     modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_TOOLS),
@@ -242,11 +251,18 @@ fun FindButtons(viewModel: TextReplacementViewModel, findText: String, modifier:
  * @param viewModel Performs the replacements.
  * @param replaceText Replacement text; buttons are disabled while it is empty.
  * @param counterTotal Number of matches; buttons are disabled when there are none.
+ * @param patternIsValid Whether the pattern and replacement are usable; buttons are disabled when not.
  * @param modifier Modifier for the row.
  */
 @Composable
-fun ReplaceButtons(viewModel: TextReplacementViewModel, replaceText: String, counterTotal: Int, modifier: Modifier = Modifier) {
-    val enabled = replaceText.isNotEmpty() && counterTotal > 0
+fun ReplaceButtons(
+    viewModel: TextReplacementViewModel,
+    replaceText: String,
+    counterTotal: Int,
+    patternIsValid: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val enabled = replaceText.isNotEmpty() && counterTotal > 0 && patternIsValid
 
     Row(modifier = modifier) {
         IconAction(
@@ -269,18 +285,21 @@ fun ReplaceButtons(viewModel: TextReplacementViewModel, replaceText: String, cou
 }
 
 /**
- * Editing tools: ignore case toggle, undo, redo and reset.
+ * Editing tools: matching option toggles, undo, redo and reset.
  *
  * @param viewModel Applies the actions.
  * @param ignoreCase Whether matching ignores case.
+ * @param useRegex Whether the find text is a regular expression.
  * @param undoState Whether undo is available.
  * @param redoState Whether redo is available.
  * @param modifier Modifier for the row.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActionButtons(
     viewModel: TextReplacementViewModel,
     ignoreCase: Boolean,
+    useRegex: Boolean,
     undoState: Boolean,
     redoState: Boolean,
     modifier: Modifier = Modifier,
@@ -289,14 +308,23 @@ fun ActionButtons(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth()
     ) {
-        SelectablePill(
-            text = stringResource(R.string.ignore_case),
-            selected = ignoreCase,
-            onClick = { viewModel.setIgnoreCase(!ignoreCase) },
-            modifier = Modifier
-                .weight(1f)
-                .testTag("ignore_case_button")
-        )
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.xs),
+        ) {
+            SelectablePill(
+                text = stringResource(R.string.ignore_case),
+                selected = ignoreCase,
+                onClick = { viewModel.setIgnoreCase(!ignoreCase) },
+                modifier = Modifier.testTag("ignore_case_button")
+            )
+            SelectablePill(
+                text = stringResource(R.string.use_regex),
+                selected = useRegex,
+                onClick = { viewModel.setUseRegex(!useRegex) },
+                modifier = Modifier.testTag("regex_button")
+            )
+        }
         IconAction(
             onClick = { viewModel.undo() },
             contentDescription = stringResource(R.string.undo),

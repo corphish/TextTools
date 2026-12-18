@@ -40,9 +40,31 @@ class TextReplacementRepositoryImplTest {
     @Test
     fun testReplaceOne() = runTest {
         repository.init("hello world")
-        repository.replaceOne(TextRange(0, 5), "hi")
+        repository.replaceOne(TextRange(0, 5), "hello", "hi", FindOptions())
         assertEquals("hi world", repository.state.value.currentText)
         assertTrue(repository.state.value.canUndo)
+    }
+
+    @Test
+    fun testReplaceOne_ExpandsCaptureGroups() = runTest {
+        repository.init("hello world")
+        repository.replaceOne(TextRange(6, 11), "(w)(orld)", "\$2\$1", FindOptions(useRegex = true))
+        assertEquals("hello orldw", repository.state.value.currentText)
+    }
+
+    @Test
+    fun testReplaceOne_NoSuchMatchLeavesTextUntouched() = runTest {
+        repository.init("hello world")
+        repository.replaceOne(TextRange(0, 3), "hello", "hi", FindOptions())
+        assertEquals("hello world", repository.state.value.currentText)
+        assertFalse(repository.state.value.canUndo)
+    }
+
+    @Test
+    fun testReplaceAll_RegexCaptureGroups() = runTest {
+        repository.init("a1 b2")
+        repository.replaceAll("(\\w)(\\d)", "\$2\$1", FindOptions(useRegex = true))
+        assertEquals("1a 2b", repository.state.value.currentText)
     }
 
     @Test

@@ -11,8 +11,8 @@ import javax.inject.Inject
 class ReplaceTextUseCase @Inject constructor(
     private val textReplacementRepository: TextReplacementRepository
 ) {
-    fun replaceOne(range: TextRange, newText: String) {
-        textReplacementRepository.replaceOne(range, newText)
+    fun replaceOne(range: TextRange, findText: String, replacement: String, options: FindOptions) {
+        textReplacementRepository.replaceOne(range, findText, replacement, options)
     }
 
     fun replaceAll(findText: String, replacement: String, options: FindOptions) {

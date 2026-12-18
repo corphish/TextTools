@@ -28,8 +28,10 @@ class TextReplacementRepositoryImpl @Inject constructor(
         updateState(text)
     }
 
-    override fun replaceOne(range: TextRange, newText: String) {
-        val result = manager?.replaceOne(range, newText)
+    override fun replaceOne(range: TextRange, findText: String, replacement: String, options: FindOptions) {
+        val current = manager?.currentText() ?: return
+        val expanded = textFunctions.replacementFor(current, range, findText, replacement, options) ?: return
+        val result = manager?.replaceOne(range, expanded)
         if (result != null) {
             updateState(result)
         }

@@ -3,9 +3,12 @@ package com.corphish.quicktools.functions
 import android.icu.text.Transliterator
 import androidx.compose.ui.text.TextRange
 import com.corphish.quicktools.data.FindOptions
+import com.corphish.quicktools.data.PatternValidation
 import com.corphish.quicktools.data.TextCountResult
 import java.text.Normalizer
 import java.util.Locale
+import java.util.regex.Matcher
+import java.util.regex.PatternSyntaxException
 import javax.inject.Inject
 
 /**
@@ -250,21 +253,44 @@ class TextFunctions @Inject constructor() {
     }
 
     /**
-     * Builds the [Regex] that matches [findText] under the given [options].
-     * The search text is always matched literally.
+     * Builds the [Regex] that matches [findText] under the given [options]. The search text is
+     * matched literally unless [FindOptions.useRegex] is set.
      *
-     * @param findText The text to search for.
+     * @param findText The text or pattern to search for.
      * @param options Matching options.
+     * @throws PatternSyntaxException If a regular expression is requested but is malformed.
      */
     private fun buildFindRegex(findText: String, options: FindOptions): Regex {
         val regexOptions = if (options.ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
-        return Regex(Regex.escape(findText), regexOptions)
+        return Regex(if (options.useRegex) findText else Regex.escape(findText), regexOptions)
     }
 
     /**
-     * Finds occurrences of a string in another string.
+     * Like [buildFindRegex], but returns null when there is nothing to search for or the
+     * pattern is malformed.
+     */
+    private fun compileFindRegex(findText: String, options: FindOptions): Regex? {
+        if (findText.isEmpty()) return null
+
+        return try {
+            buildFindRegex(findText, options)
+        } catch (e: PatternSyntaxException) {
+            null
+        }
+    }
+
+    /**
+     * Returns the replacement in the form [Matcher.appendReplacement] expects, i.e. with
+     * capture group references kept in regex mode and escaped otherwise.
+     */
+    private fun toMatcherReplacement(replacement: String, options: FindOptions) =
+        if (options.useRegex) replacement else Matcher.quoteReplacement(replacement)
+
+    /**
+     * Finds occurrences of a string in another string. Empty matches are ignored, and a
+     * malformed pattern has no occurrences.
      * @param mainInput The string to search in.
-     * @param findText The string to search for.
+     * @param findText The string or pattern to search for.
      * @param options Matching options.
      * @return List of TextRange of occurrences, in order and without overlaps.
      */
@@ -273,24 +299,26 @@ class TextFunctions @Inject constructor() {
         findText: String,
         options: FindOptions
     ): List<TextRange> {
-        if (findText.isEmpty()) return emptyList()
+        val regex = compileFindRegex(findText, options) ?: return emptyList()
 
-        return buildFindRegex(findText, options)
+        return regex
             .findAll(mainInput)
+            .filter { it.value.isNotEmpty() }
             .map { TextRange(it.range.first, it.range.last + 1) }
             .toList()
     }
 
     /**
      * Replaces every occurrence of [findText] in [mainInput] with [replacement], using the same
-     * matching as [findOccurrences] so that what is highlighted is what gets replaced.
-     * The replacement is inserted literally.
+     * matching as [findOccurrences] so that what is highlighted is what gets replaced. In regex
+     * mode the replacement may refer to capture groups, otherwise it is inserted literally.
      *
      * @param mainInput The string to search in.
-     * @param findText The string to search for.
+     * @param findText The string or pattern to search for.
      * @param replacement The string to replace each occurrence with.
      * @param options Matching options.
-     * @return The text after replacement, or [mainInput] if [findText] is empty.
+     * @return The text after replacement, or [mainInput] if there is nothing to search for, the
+     * pattern is malformed or the replacement cannot be expanded.
      */
     fun replaceAll(
         mainInput: String,
@@ -298,10 +326,99 @@ class TextFunctions @Inject constructor() {
         replacement: String,
         options: FindOptions
     ): String {
-        if (findText.isEmpty()) return mainInput
+        val regex = compileFindRegex(findText, options) ?: return mainInput
+        val matcher = regex.toPattern().matcher(mainInput)
+        val output = StringBuffer()
 
-        return buildFindRegex(findText, options)
-            .replace(mainInput, Regex.escapeReplacement(replacement))
+        try {
+            while (matcher.find()) {
+                val isEmptyMatch = matcher.start() == matcher.end()
+                matcher.appendReplacement(output, if (isEmptyMatch) "" else toMatcherReplacement(replacement, options))
+            }
+        } catch (e: IllegalArgumentException) {
+            return mainInput
+        } catch (e: IndexOutOfBoundsException) {
+            return mainInput
+        }
+
+        matcher.appendTail(output)
+        return output.toString()
+    }
+
+    /**
+     * Computes what the single occurrence at [range] would be replaced with, expanding capture
+     * group references in regex mode.
+     *
+     * @param mainInput The string the occurrence was found in.
+     * @param range Range of the occurrence, as returned by [findOccurrences].
+     * @param findText The string or pattern that was searched for.
+     * @param replacement The replacement text.
+     * @param options Matching options.
+     * @return The expanded replacement, or null if there is no such occurrence or the
+     * replacement cannot be expanded.
+     */
+    fun replacementFor(
+        mainInput: String,
+        range: TextRange,
+        findText: String,
+        replacement: String,
+        options: FindOptions
+    ): String? {
+        val regex = compileFindRegex(findText, options) ?: return null
+        if (range.start !in 0..mainInput.length) return null
+
+        val matcher = regex.toPattern().matcher(mainInput)
+        if (!matcher.find(range.start) || matcher.start() != range.start || matcher.end() != range.end) return null
+
+        val output = StringBuffer()
+        return try {
+            matcher.appendReplacement(output, toMatcherReplacement(replacement, options))
+            // Everything before the occurrence is copied as well, so drop it
+            output.substring(range.start)
+        } catch (e: IllegalArgumentException) {
+            null
+        } catch (e: IndexOutOfBoundsException) {
+            null
+        }
+    }
+
+    /**
+     * Checks that the search pattern is a valid regular expression and, if there is a match,
+     * that the replacement can be expanded for it. Always valid in literal mode.
+     *
+     * @param mainInput The string to search in.
+     * @param findText The string or pattern to search for.
+     * @param replacement The replacement text.
+     * @param options Matching options.
+     */
+    fun validatePattern(
+        mainInput: String,
+        findText: String,
+        replacement: String,
+        options: FindOptions
+    ): PatternValidation {
+        if (!options.useRegex || findText.isEmpty()) return PatternValidation()
+
+        val regex = try {
+            buildFindRegex(findText, options)
+        } catch (e: PatternSyntaxException) {
+            return PatternValidation(findError = e.description)
+        }
+
+        val firstMatch = regex.findAll(mainInput).firstOrNull { it.value.isNotEmpty() }
+            ?: return PatternValidation()
+
+        val matcher = regex.toPattern().matcher(mainInput)
+        matcher.find(firstMatch.range.first)
+
+        return try {
+            matcher.appendReplacement(StringBuffer(), replacement)
+            PatternValidation()
+        } catch (e: IllegalArgumentException) {
+            PatternValidation(replaceError = e.message)
+        } catch (e: IndexOutOfBoundsException) {
+            PatternValidation(replaceError = e.message)
+        }
     }
 
     /**

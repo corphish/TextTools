@@ -5,6 +5,7 @@ import com.corphish.quicktools.functions.TextFunctions
 import com.corphish.quicktools.repository.TextReplacementRepositoryImpl
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
+import com.corphish.quicktools.usecases.ValidatePatternUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -12,6 +13,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -30,6 +32,7 @@ class TextReplacementViewModelTest {
     private val repository = TextReplacementRepositoryImpl(textFunctions)
     private val findOccurrencesUseCase = FindOccurrencesUseCase(textFunctions)
     private val replaceTextUseCase = ReplaceTextUseCase(repository)
+    private val validatePatternUseCase = ValidatePatternUseCase(textFunctions)
 
     @Before
     fun setUp() {
@@ -37,6 +40,7 @@ class TextReplacementViewModelTest {
             repository,
             findOccurrencesUseCase,
             replaceTextUseCase,
+            validatePatternUseCase,
         )
     }
 
@@ -87,6 +91,71 @@ class TextReplacementViewModelTest {
         runCurrent()
         
         assertEquals("hi world hi", viewModel.mainText.value)
+    }
+
+    @Test
+    fun testRegexReplaceAllWithCaptureGroups() = runTest {
+        backgroundScope.launch { viewModel.mainText.collect() }
+        backgroundScope.launch { viewModel.findRanges.collect() }
+
+        viewModel.initializeWith("01/05/2024")
+        viewModel.setUseRegex(true)
+        viewModel.setFindText("(\\d+)/(\\d+)/(\\d+)")
+        viewModel.setReplaceText("\$3-\$2-\$1")
+        runCurrent()
+
+        viewModel.replaceAll()
+        runCurrent()
+
+        assertEquals("2024-05-01", viewModel.mainText.value)
+    }
+
+    @Test
+    fun testRegexReplaceFirstWithCaptureGroups() = runTest {
+        backgroundScope.launch { viewModel.mainText.collect() }
+        backgroundScope.launch { viewModel.findRanges.collect() }
+
+        viewModel.initializeWith("a1 b2")
+        viewModel.setUseRegex(true)
+        viewModel.setFindText("(\\w)(\\d)")
+        viewModel.setReplaceText("\$2\$1")
+        runCurrent()
+
+        viewModel.incrementCounter()
+        viewModel.replaceFirst()
+        runCurrent()
+
+        assertEquals("a1 2b", viewModel.mainText.value)
+    }
+
+    @Test
+    fun testInvalidRegexIsReported() = runTest {
+        backgroundScope.launch { viewModel.patternValidation.collect() }
+        backgroundScope.launch { viewModel.counterTotal.collect() }
+
+        viewModel.initializeWith("a(b")
+        viewModel.setFindText("(")
+        runCurrent()
+        assertTrue(viewModel.patternValidation.value.isValid)
+
+        viewModel.setUseRegex(true)
+        runCurrent()
+
+        assertNotNull(viewModel.patternValidation.value.findError)
+        assertEquals(0, viewModel.counterTotal.value)
+    }
+
+    @Test
+    fun testMissingGroupInReplacementIsReported() = runTest {
+        backgroundScope.launch { viewModel.patternValidation.collect() }
+
+        viewModel.initializeWith("abc")
+        viewModel.setUseRegex(true)
+        viewModel.setFindText("(b)")
+        viewModel.setReplaceText("\$2")
+        runCurrent()
+
+        assertNotNull(viewModel.patternValidation.value.replaceError)
     }
 
     @Test

@@ -23,9 +23,11 @@ class ReplaceTextUseCaseTest {
         val range = TextRange(0, 5)
         val newText = "hi"
         
-        useCase.replaceOne(range, newText)
-        
-        verify { repository.replaceOne(range, newText) }
+        val options = FindOptions(useRegex = true)
+
+        useCase.replaceOne(range, "hello", newText, options)
+
+        verify { repository.replaceOne(range, "hello", newText, options) }
     }
 
     @Test

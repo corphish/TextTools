@@ -4,6 +4,8 @@ import androidx.compose.ui.text.TextRange
 import com.corphish.quicktools.data.FindOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -157,6 +159,89 @@ class TextFunctionsTest {
     @Test
     fun testReplaceAll_EmptyFindReturnsInput() {
         assertEquals("abc", textFunctions.replaceAll("abc", "", "x", FindOptions()))
+    }
+
+    @Test
+    fun testFindOccurrences_Regex() {
+        val regex = FindOptions(useRegex = true)
+        val res = textFunctions.findOccurrences("a1 b22 c333", "\\d+", regex)
+        assertEquals(listOf(TextRange(1, 2), TextRange(4, 6), TextRange(8, 11)), res)
+    }
+
+    @Test
+    fun testFindOccurrences_RegexIgnoreCase() {
+        val options = FindOptions(ignoreCase = true, useRegex = true)
+        assertEquals(2, textFunctions.findOccurrences("Cat cAT", "c[a]t", options).size)
+    }
+
+    @Test
+    fun testFindOccurrences_RegexIgnoresEmptyMatches() {
+        val res = textFunctions.findOccurrences("baab", "a*", FindOptions(useRegex = true))
+        assertEquals(listOf(TextRange(1, 3)), res)
+    }
+
+    @Test
+    fun testFindOccurrences_InvalidRegexHasNoMatches() {
+        assertTrue(textFunctions.findOccurrences("a(b", "(", FindOptions(useRegex = true)).isEmpty())
+    }
+
+    @Test
+    fun testReplaceAll_RegexCaptureGroups() {
+        val options = FindOptions(useRegex = true)
+        assertEquals("2024-05-01", textFunctions.replaceAll("01/05/2024", "(\\d+)/(\\d+)/(\\d+)", "\$3-\$2-\$1", options))
+    }
+
+    @Test
+    fun testReplaceAll_RegexNamedGroups() {
+        val options = FindOptions(useRegex = true)
+        assertEquals("b a", textFunctions.replaceAll("a b", "(?<x>\\w) (?<y>\\w)", "\${y} \${x}", options))
+    }
+
+    @Test
+    fun testReplaceAll_RegexSkipsEmptyMatches() {
+        assertEquals("bxb", textFunctions.replaceAll("baab", "a*", "x", FindOptions(useRegex = true)))
+    }
+
+    @Test
+    fun testReplaceAll_InvalidInputsLeaveTextUnchanged() {
+        val options = FindOptions(useRegex = true)
+        assertEquals("a(b", textFunctions.replaceAll("a(b", "(", "x", options))
+        assertEquals("ab", textFunctions.replaceAll("ab", "a", "\$2", options))
+    }
+
+    @Test
+    fun testReplacementFor() {
+        val options = FindOptions(useRegex = true)
+        val text = "ab cd"
+        assertEquals("ba", textFunctions.replacementFor(text, TextRange(0, 2), "(\\w)(\\w)", "\$2\$1", options))
+        assertEquals("dc", textFunctions.replacementFor(text, TextRange(3, 5), "(\\w)(\\w)", "\$2\$1", options))
+    }
+
+    @Test
+    fun testReplacementFor_LiteralIgnoresGroupSyntax() {
+        assertEquals("\$1", textFunctions.replacementFor("a", TextRange(0, 1), "a", "\$1", FindOptions()))
+    }
+
+    @Test
+    fun testReplacementFor_Mismatch() {
+        val options = FindOptions()
+        assertNull(textFunctions.replacementFor("hello", TextRange(1, 3), "hello", "x", options))
+        assertNull(textFunctions.replacementFor("hello", TextRange(9, 12), "hello", "x", options))
+        assertNull(textFunctions.replacementFor("hello", TextRange(0, 5), "", "x", options))
+        assertNull(textFunctions.replacementFor("ab", TextRange(0, 2), "ab", "\$1", FindOptions(useRegex = true)))
+    }
+
+    @Test
+    fun testValidatePattern() {
+        val options = FindOptions(useRegex = true)
+        assertTrue(textFunctions.validatePattern("abc", "b", "x", options).isValid)
+        assertNotNull(textFunctions.validatePattern("abc", "(", "x", options).findError)
+        assertNotNull(textFunctions.validatePattern("abc", "(b)", "\$2", options).replaceError)
+        // No match to expand against
+        assertTrue(textFunctions.validatePattern("abc", "z", "\$2", options).isValid)
+        // Literal mode never errors
+        assertTrue(textFunctions.validatePattern("abc", "(", "\$2", FindOptions()).isValid)
+        assertTrue(textFunctions.validatePattern("abc", "", "x", options).isValid)
     }
 
     @Test

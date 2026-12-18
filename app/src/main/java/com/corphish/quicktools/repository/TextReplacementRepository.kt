@@ -14,7 +14,7 @@ interface TextReplacementRepository {
     val state: StateFlow<TextReplacementState>
     fun init(text: String)
     fun updateText(text: String)
-    fun replaceOne(range: TextRange, newText: String)
+    fun replaceOne(range: TextRange, findText: String, replacement: String, options: FindOptions)
     fun replaceAll(findText: String, replacement: String, options: FindOptions)
     fun undo()
     fun redo()
