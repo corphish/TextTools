@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.functions.TextFunctions
 import javax.inject.Inject
 
@@ -13,8 +14,8 @@ class FindOccurrencesUseCase @Inject constructor(
     fun execute(
         mainInput: String,
         findText: String,
-        ignoreCase: Boolean
+        options: FindOptions
     ): List<TextRange> {
-        return textFunctions.findOccurrences(mainInput, findText, ignoreCase)
+        return textFunctions.findOccurrences(mainInput, findText, options)
     }
 }

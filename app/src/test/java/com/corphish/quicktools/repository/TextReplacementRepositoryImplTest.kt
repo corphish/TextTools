@@ -1,6 +1,8 @@
 package com.corphish.quicktools.repository
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
+import com.corphish.quicktools.functions.TextFunctions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,7 +18,7 @@ class TextReplacementRepositoryImplTest {
 
     @Before
     fun setUp() {
-        repository = TextReplacementRepositoryImpl()
+        repository = TextReplacementRepositoryImpl(TextFunctions())
     }
 
     @Test
@@ -46,9 +48,17 @@ class TextReplacementRepositoryImplTest {
     @Test
     fun testReplaceAll() = runTest {
         repository.init("hello hello")
-        repository.replaceAll("hello", "hi", false)
+        repository.replaceAll("hello", "hi", FindOptions())
         assertEquals("hi hi", repository.state.value.currentText)
         assertTrue(repository.state.value.canUndo)
+    }
+
+    @Test
+    fun testReplaceAll_NoMatchLeavesHistoryUntouched() = runTest {
+        repository.init("hello")
+        repository.replaceAll("xyz", "hi", FindOptions())
+        assertEquals("hello", repository.state.value.currentText)
+        assertFalse(repository.state.value.canUndo)
     }
 
     @Test

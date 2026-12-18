@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.functions.TextFunctions
 import io.mockk.every
 import io.mockk.mockk
@@ -22,12 +23,12 @@ class FindOccurrencesUseCaseTest {
     fun testExecute() {
         val mainInput = "hello world"
         val findText = "hello"
-        val ignoreCase = false
+        val options = FindOptions(ignoreCase = false)
         val expectedRanges = listOf(TextRange(0, 5))
 
-        every { textFunctions.findOccurrences(mainInput, findText, ignoreCase) } returns expectedRanges
+        every { textFunctions.findOccurrences(mainInput, findText, options) } returns expectedRanges
 
-        val result = useCase.execute(mainInput, findText, ignoreCase)
+        val result = useCase.execute(mainInput, findText, options)
 
         assertEquals(expectedRanges, result)
     }

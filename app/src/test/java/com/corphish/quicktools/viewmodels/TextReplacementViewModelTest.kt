@@ -27,7 +27,7 @@ class TextReplacementViewModelTest {
     
     // Real implementations for testing logic
     private val textFunctions = TextFunctions()
-    private val repository = TextReplacementRepositoryImpl()
+    private val repository = TextReplacementRepositoryImpl(textFunctions)
     private val findOccurrencesUseCase = FindOccurrencesUseCase(textFunctions)
     private val replaceTextUseCase = ReplaceTextUseCase(repository)
 

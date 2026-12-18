@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.repository.TextReplacementRepository
 import io.mockk.mockk
 import io.mockk.verify
@@ -31,10 +32,10 @@ class ReplaceTextUseCaseTest {
     fun testReplaceAll() {
         val oldText = "hello"
         val newText = "hi"
-        val ignoreCase = true
+        val options = FindOptions(ignoreCase = true)
         
-        useCase.replaceAll(oldText, newText, ignoreCase)
+        useCase.replaceAll(oldText, newText, options)
         
-        verify { repository.replaceAll(oldText, newText, ignoreCase) }
+        verify { repository.replaceAll(oldText, newText, options) }
     }
 }

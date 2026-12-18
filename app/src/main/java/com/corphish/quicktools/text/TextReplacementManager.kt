@@ -45,16 +45,9 @@ class TextReplacementManager(private val inputString: String) {
     }
 
     /**
-     * Replaces all occurrence of the text defined by the range with the newText.
+     * Returns the current text.
      */
-    fun replaceAll(oldText: String, newText: String, ignoreCase: Boolean): String {
-        val res = mCurrentText.replace(oldText, newText, ignoreCase)
-
-        addAction(TextReplacementAction(mCurrentText, res))
-
-        mCurrentText = res
-        return res
-    }
+    fun currentText() = mCurrentText
 
     /**
      * Checks whether it is possible to perform undo on current state.

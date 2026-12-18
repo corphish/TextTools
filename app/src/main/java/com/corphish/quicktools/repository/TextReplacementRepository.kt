@@ -1,6 +1,7 @@
 package com.corphish.quicktools.repository
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import kotlinx.coroutines.flow.StateFlow
 
 data class TextReplacementState(
@@ -14,7 +15,7 @@ interface TextReplacementRepository {
     fun init(text: String)
     fun updateText(text: String)
     fun replaceOne(range: TextRange, newText: String)
-    fun replaceAll(oldText: String, newText: String, ignoreCase: Boolean)
+    fun replaceAll(findText: String, replacement: String, options: FindOptions)
     fun undo()
     fun redo()
     fun reset()

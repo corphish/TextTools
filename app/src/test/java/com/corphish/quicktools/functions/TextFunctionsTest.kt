@@ -1,6 +1,7 @@
 package com.corphish.quicktools.functions
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -107,26 +108,55 @@ class TextFunctionsTest {
         val text = "hello world hello"
         
         // Match
-        val res1 = textFunctions.findOccurrences(text, "hello", false)
+        val res1 = textFunctions.findOccurrences(text, "hello", FindOptions())
         assertEquals(2, res1.size)
         assertEquals(TextRange(0, 5), res1[0])
         assertEquals(TextRange(12, 17), res1[1])
 
         // Case insensitive
-        val res2 = textFunctions.findOccurrences(text, "HELLO", true)
+        val res2 = textFunctions.findOccurrences(text, "HELLO", FindOptions(ignoreCase = true))
         assertEquals(2, res2.size)
 
         // Case sensitive
-        val res3 = textFunctions.findOccurrences(text, "HELLO", false)
+        val res3 = textFunctions.findOccurrences(text, "HELLO", FindOptions())
         assertEquals(0, res3.size)
 
         // No match
-        val res4 = textFunctions.findOccurrences(text, "hi", false)
+        val res4 = textFunctions.findOccurrences(text, "hi", FindOptions())
         assertEquals(0, res4.size)
 
         // Empty search
-        val res5 = textFunctions.findOccurrences(text, "", false)
+        val res5 = textFunctions.findOccurrences(text, "", FindOptions())
         assertEquals(0, res5.size)
+    }
+
+    @Test
+    fun testFindOccurrences_TreatsSpecialCharactersLiterally() {
+        val res = textFunctions.findOccurrences("a.b a+b axb", "a.b", FindOptions())
+        assertEquals(listOf(TextRange(0, 3)), res)
+    }
+
+    @Test
+    fun testFindOccurrences_DoesNotOverlap() {
+        val res = textFunctions.findOccurrences("aaaa", "aa", FindOptions())
+        assertEquals(listOf(TextRange(0, 2), TextRange(2, 4)), res)
+    }
+
+    @Test
+    fun testReplaceAll() {
+        assertEquals("hi world hi", textFunctions.replaceAll("hello world hello", "hello", "hi", FindOptions()))
+        assertEquals("hi hi", textFunctions.replaceAll("Hello HELLO", "hello", "hi", FindOptions(ignoreCase = true)))
+        assertEquals("Hello", textFunctions.replaceAll("Hello", "hello", "hi", FindOptions()))
+    }
+
+    @Test
+    fun testReplaceAll_ReplacementIsLiteral() {
+        assertEquals("cost \$1 \\n", textFunctions.replaceAll("cost X", "X", "\$1 \\n", FindOptions()))
+    }
+
+    @Test
+    fun testReplaceAll_EmptyFindReturnsInput() {
+        assertEquals("abc", textFunctions.replaceAll("abc", "", "x", FindOptions()))
     }
 
     @Test

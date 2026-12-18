@@ -2,6 +2,7 @@ package com.corphish.quicktools.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.repository.TextReplacementRepository
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,10 +46,15 @@ class TextReplacementViewModel @Inject constructor(
     // Find and replace text states
     private val _findText = MutableStateFlow("")
     private val _replaceText = MutableStateFlow("")
-    private val _ignoreCase = MutableStateFlow(false)
+    private val _findOptions = MutableStateFlow(FindOptions())
     val findText = _findText.asStateFlow()
     val replaceText = _replaceText.asStateFlow()
-    val ignoreCase = _ignoreCase.asStateFlow()
+    val findOptions = _findOptions.asStateFlow()
+    val ignoreCase = findOptions.map { it.ignoreCase }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        false
+    )
 
     // Counter states
     private val _counterIndex = MutableStateFlow(0)
@@ -57,10 +64,10 @@ class TextReplacementViewModel @Inject constructor(
     val findRanges = combine(
         textReplacementRepository.state,
         _findText,
-        _ignoreCase
-    ) { state, findText, ignoreCase ->
+        _findOptions
+    ) { state, findText, options ->
         if (findText.isNotEmpty()) {
-            findOccurrencesUseCase.execute(state.currentText, findText, ignoreCase)
+            findOccurrencesUseCase.execute(state.currentText, findText, options)
         } else {
             emptyList()
         }
@@ -103,7 +110,7 @@ class TextReplacementViewModel @Inject constructor(
     }
 
     fun replaceAll() {
-        replaceTextUseCase.replaceAll(_findText.value, _replaceText.value, _ignoreCase.value)
+        replaceTextUseCase.replaceAll(_findText.value, _replaceText.value, _findOptions.value)
         resetCounter()
     }
 
@@ -117,7 +124,7 @@ class TextReplacementViewModel @Inject constructor(
     }
 
     fun setIgnoreCase(state: Boolean) {
-        _ignoreCase.value = state
+        _findOptions.update { it.copy(ignoreCase = state) }
         resetCounter()
     }
 

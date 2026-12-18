@@ -18,10 +18,12 @@ class TextReplacementManagerTest {
     }
 
     @Test
-    fun testReplaceAll() {
-        val manager = TextReplacementManager("hello world hello")
-        val result = manager.replaceAll("hello", "hi", false)
-        assertEquals("hi world hi", result)
+    fun testCurrentText() {
+        val manager = TextReplacementManager("hello")
+        assertEquals("hello", manager.currentText())
+
+        manager.updateText("hi")
+        assertEquals("hi", manager.currentText())
     }
 
     @Test

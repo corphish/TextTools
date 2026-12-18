@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.repository.TextReplacementRepository
 import javax.inject.Inject
 
@@ -14,7 +15,7 @@ class ReplaceTextUseCase @Inject constructor(
         textReplacementRepository.replaceOne(range, newText)
     }
 
-    fun replaceAll(oldText: String, newText: String, ignoreCase: Boolean) {
-        textReplacementRepository.replaceAll(oldText, newText, ignoreCase)
+    fun replaceAll(findText: String, replacement: String, options: FindOptions) {
+        textReplacementRepository.replaceAll(findText, replacement, options)
     }
 }

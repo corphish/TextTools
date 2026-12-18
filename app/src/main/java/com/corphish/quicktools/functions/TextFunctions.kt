@@ -2,6 +2,7 @@ package com.corphish.quicktools.functions
 
 import android.icu.text.Transliterator
 import androidx.compose.ui.text.TextRange
+import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.data.TextCountResult
 import java.text.Normalizer
 import java.util.Locale
@@ -249,33 +250,58 @@ class TextFunctions @Inject constructor() {
     }
 
     /**
+     * Builds the [Regex] that matches [findText] under the given [options].
+     * The search text is always matched literally.
+     *
+     * @param findText The text to search for.
+     * @param options Matching options.
+     */
+    private fun buildFindRegex(findText: String, options: FindOptions): Regex {
+        val regexOptions = if (options.ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
+        return Regex(Regex.escape(findText), regexOptions)
+    }
+
+    /**
      * Finds occurrences of a string in another string.
      * @param mainInput The string to search in.
      * @param findText The string to search for.
-     * @param ignoreCase Whether to ignore case.
-     * @return List of TextRange of occurrences.
+     * @param options Matching options.
+     * @return List of TextRange of occurrences, in order and without overlaps.
      */
     fun findOccurrences(
         mainInput: String,
         findText: String,
-        ignoreCase: Boolean
+        options: FindOptions
     ): List<TextRange> {
         if (findText.isEmpty()) return emptyList()
 
-        val result = mutableListOf<TextRange>()
-        var index = -findText.length
-        do {
-            index = mainInput.indexOf(
-                findText,
-                startIndex = index + findText.length,
-                ignoreCase = ignoreCase
-            )
-            if (index != -1) {
-                result += TextRange(start = index, end = index + findText.length)
-            }
-        } while (index >= 0)
+        return buildFindRegex(findText, options)
+            .findAll(mainInput)
+            .map { TextRange(it.range.first, it.range.last + 1) }
+            .toList()
+    }
 
-        return result
+    /**
+     * Replaces every occurrence of [findText] in [mainInput] with [replacement], using the same
+     * matching as [findOccurrences] so that what is highlighted is what gets replaced.
+     * The replacement is inserted literally.
+     *
+     * @param mainInput The string to search in.
+     * @param findText The string to search for.
+     * @param replacement The string to replace each occurrence with.
+     * @param options Matching options.
+     * @return The text after replacement, or [mainInput] if [findText] is empty.
+     */
+    fun replaceAll(
+        mainInput: String,
+        findText: String,
+        replacement: String,
+        options: FindOptions
+    ): String {
+        if (findText.isEmpty()) return mainInput
+
+        return buildFindRegex(findText, options)
+            .replace(mainInput, Regex.escapeReplacement(replacement))
     }
 
     /**
