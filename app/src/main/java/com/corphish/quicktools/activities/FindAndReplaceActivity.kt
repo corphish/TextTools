@@ -156,8 +156,15 @@ fun FindAndReplace(
                         isError = patternValidation.findError != null,
                         supportingText = patternValidation.findError,
                         suffix = {
-                            if (findText.isNotEmpty()) {
-                                Text(text = "(${minOf(counterTotal, counterIndex + 1)}/$counterTotal)")
+                            // An invalid pattern is explained below the field instead
+                            if (findText.isNotEmpty() && patternValidation.findError == null) {
+                                Text(
+                                    text = if (counterTotal > 0) {
+                                        "(${minOf(counterTotal, counterIndex + 1)}/$counterTotal)"
+                                    } else {
+                                        stringResource(R.string.no_matches)
+                                    }
+                                )
                             }
                         }
                     )

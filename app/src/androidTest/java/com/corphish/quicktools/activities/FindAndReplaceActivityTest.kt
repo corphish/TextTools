@@ -150,4 +150,19 @@ class FindAndReplaceActivityTest {
                 .assertTextContains("abc")
         }
     }
+
+    @Test
+    fun testNoMatchesIsShownInline() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "hello")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input")
+                .performTextInput("xyz")
+
+            composeTestRule.onNodeWithText("No matches")
+                .assertIsDisplayed()
+        }
+    }
 }
