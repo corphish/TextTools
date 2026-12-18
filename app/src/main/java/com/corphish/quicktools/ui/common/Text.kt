@@ -121,10 +121,10 @@ private val TextFieldCornerRadius = 16.dp
 private val TextFieldElevation = 1.dp
 
 /** Container fill alpha of [AppTextField]; very muted. */
-private const val FIELD_FILL_ALPHA = 0.08f
+private const val FIELD_FILL_ALPHA = 0.06f
 
 /** Container fill alpha of a highlighted [AppTextField]. */
-private const val FIELD_FILL_HIGHLIGHTED_ALPHA = 0.16f
+private const val FIELD_FILL_HIGHLIGHTED_ALPHA = 0.12f
 
 /** Alpha of the hint (placeholder, label, suffix) text; between the fill and the entered text. */
 private const val FIELD_HINT_ALPHA = 0.6f
