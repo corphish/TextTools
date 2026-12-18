@@ -88,6 +88,13 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun testUpdateAlwaysOfferApply() {
+        viewModel.updateAlwaysOfferApply(true)
+        verify { settingsRepository.setAlwaysOfferApply(true) }
+        assertEquals(true, viewModel.alwaysOfferApply.value)
+    }
+
+    @Test
     fun testUpdateAppMode() = runTest {
         viewModel.updateAppMode(AppMode.MULTI)
         coVerify { contextMenuOptionsRepository.setCurrentAppMode(AppMode.MULTI) }

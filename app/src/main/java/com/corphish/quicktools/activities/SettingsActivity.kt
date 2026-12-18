@@ -210,6 +210,7 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
     val context = LocalContext.current
     val appMode by settingsViewModel.appMode.collectAsState()
     val appearance by settingsViewModel.appearance.collectAsState()
+    val alwaysOfferApply by settingsViewModel.alwaysOfferApply.collectAsState()
     val appearanceLabels = mapOf(
         Appearance.SYSTEM to stringResource(R.string.appearance_system),
         Appearance.LIGHT to stringResource(R.string.appearance_light),
@@ -248,6 +249,13 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
                 label = { modeLabels.getValue(it) },
             )
         }
+
+        SwitchSetting(
+            title = stringResource(R.string.always_offer_apply_title),
+            description = stringResource(R.string.always_offer_apply_desc),
+            checked = alwaysOfferApply,
+            onCheckedChange = settingsViewModel::updateAlwaysOfferApply,
+        )
 
         SettingsSection(
             title = stringResource(R.string.walkthrough_reset_title),

@@ -30,6 +30,7 @@ class SettingsViewModel @Inject constructor(
     private val _prependCountryCodeIsValid = MutableStateFlow(Constants.COUNTRY_CODE_REGEX.matches(_prependCountryCode.value ?: ""))
     private val _decimalPoints = MutableStateFlow(settingsRepository.getDecimalPoints())
     private val _evalResultMode = MutableStateFlow(settingsRepository.getEvaluateResultMode())
+    private val _alwaysOfferApply = MutableStateFlow(settingsRepository.getAlwaysOfferApply())
     private val _appVersionName = MutableStateFlow(BuildConfig.VERSION_NAME)
     private val _appVersionCode = MutableStateFlow(BuildConfig.VERSION_CODE)
     private val _appMode = MutableStateFlow(contextMenuOptionsRepository.getCurrentAppMode())
@@ -39,6 +40,7 @@ class SettingsViewModel @Inject constructor(
     val prependCountryCodeIsValid: StateFlow<Boolean> = _prependCountryCodeIsValid
     val decimalPoints: StateFlow<Int> = _decimalPoints
     val evalResultMode: StateFlow<Int> = _evalResultMode
+    val alwaysOfferApply: StateFlow<Boolean> = _alwaysOfferApply
     val appVersionName: StateFlow<String> = _appVersionName
     val appVersionCode: StateFlow<Int> = _appVersionCode
     val appMode: StateFlow<AppMode> = _appMode
@@ -83,6 +85,14 @@ class SettingsViewModel @Inject constructor(
     fun updateEvaluateResultMode(mode: Int) {
         settingsRepository.setEvaluateResultMode(mode)
         _evalResultMode.value = mode
+    }
+
+    /**
+     * Sets whether Apply is offered even for text the source app reports as read-only.
+     */
+    fun updateAlwaysOfferApply(enabled: Boolean) {
+        settingsRepository.setAlwaysOfferApply(enabled)
+        _alwaysOfferApply.value = enabled
     }
 
     fun updateAppMode(mode: AppMode) {

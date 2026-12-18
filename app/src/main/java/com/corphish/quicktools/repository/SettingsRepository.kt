@@ -20,6 +20,13 @@ interface SettingsRepository {
 
     fun setEvaluateResultMode(mode: Int)
 
+    /**
+     * Whether Apply is offered even when the source app reports the selected text as read-only.
+     */
+    fun getAlwaysOfferApply(): Boolean
+
+    fun setAlwaysOfferApply(enabled: Boolean)
+
     fun getOnboardingDone(): Boolean
 
     fun setOnboardingDone(done: Boolean)

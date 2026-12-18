@@ -69,6 +69,15 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
+    fun testAlwaysOfferApply() {
+        every { sharedPreferences.getBoolean("always_offer_apply", false) } returns true
+        assertEquals(true, repository.getAlwaysOfferApply())
+
+        repository.setAlwaysOfferApply(true)
+        verify { editor.putBoolean("always_offer_apply", true) }
+    }
+
+    @Test
     fun testOnboardingDone() {
         every { sharedPreferences.getBoolean("onboarding_done", false) } returns true
         assertEquals(true, repository.getOnboardingDone())

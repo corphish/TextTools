@@ -15,6 +15,7 @@ class SettingsRepositoryImpl @Inject constructor(
     private val _decimalPoints = "decimal_points"
     private val _evaluateResultMode = "eval_result_mode"
     private val _onboardingDone = "onboarding_done"
+    private val _alwaysOfferApply = "always_offer_apply"
 
     private val _sharedPreferenceManager = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
 
@@ -58,6 +59,15 @@ class SettingsRepositoryImpl @Inject constructor(
     override fun setEvaluateResultMode(mode: Int) {
         _sharedPreferenceManager.edit {
             putInt(_evaluateResultMode, mode)
+        }
+    }
+
+    override fun getAlwaysOfferApply() =
+        _sharedPreferenceManager.getBoolean(_alwaysOfferApply, false)
+
+    override fun setAlwaysOfferApply(enabled: Boolean) {
+        _sharedPreferenceManager.edit {
+            putBoolean(_alwaysOfferApply, enabled)
         }
     }
 

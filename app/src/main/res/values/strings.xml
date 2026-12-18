@@ -102,6 +102,8 @@
     <string name="reset">Reset</string>
     <string name="redo">Redo</string>
     <string name="find_and_replace_desc">Quickly find certain text and replace them with text of your choice within the selected text.</string>
+    <string name="always_offer_apply_title">Always offer Apply</string>
+    <string name="always_offer_apply_desc">Some apps, such as text boxes on web pages, report editable text as read-only, so results can only be copied. Turn this on to offer Apply anyway. If the app does not accept the result, nothing will change.</string>
     <string name="eval_result_desc">Select what you would like to do with the result</string>
     <string name="eval_mode_result">Replace selected text with result</string>
     <string name="eval_mode_append">Append result to the selected text</string>
