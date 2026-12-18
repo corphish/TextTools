@@ -349,12 +349,14 @@ fun TemplateDialog(
             value = name,
             onValueChange = { name = it },
             label = stringResource(R.string.template_name),
+            highlighted = true,
         )
         Spacer(modifier = Modifier.height(spacing.s))
         AppTextField(
             value = value,
             onValueChange = { value = it },
             label = stringResource(R.string.template_value),
+            highlighted = true,
         )
         Spacer(modifier = Modifier.height(spacing.l))
         SettingsSection(title = stringResource(R.string.template_type)) {
