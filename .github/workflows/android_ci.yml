@@ -8,10 +8,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4 # Action for checking out the repository code
+      uses: actions/checkout@v7 # Action for checking out the repository code
 
     - name: Set up JDK 17
-      uses: actions/setup-java@v4 # Action to set up the Java Development Kit
+      uses: actions/setup-java@v6 # Action to set up the Java Development Kit
       with:
         distribution: 'zulu'
         java-version: '17'
