@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.processTextOrigin
 import com.corphish.quicktools.data.TemplateType
 import com.corphish.quicktools.data.TextTemplate
 import com.corphish.quicktools.data.WalkthroughTargets
@@ -90,8 +91,7 @@ class TextTemplateActivity : ComponentActivity() {
                                 TextActionActivity.handOffIntent(
                                     context = this,
                                     text = result,
-                                    readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true),
-                                    forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false),
+                                    origin = intent.processTextOrigin(),
                                     hue = themeViewModel.hue.value,
                                 )
                             )

@@ -20,6 +20,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.putProcessTextOrigin
+import com.corphish.quicktools.data.processTextOrigin
+import com.corphish.quicktools.data.ProcessTextOrigin
 import com.corphish.quicktools.ui.common.ListDialog
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.viewmodels.EvalUiState
@@ -60,14 +63,13 @@ class EvalActivity : NoUIActivity() {
 
     override fun handleIntent(intent: Intent): Boolean {
         val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: return true
-        val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
+        val origin = intent.processTextOrigin()
 
-        evalViewModel.start(text, canApply = !readonly && !forceCopy)
+        evalViewModel.start(text, canApply = origin.canApply)
 
         if (!_isObserving) {
             _isObserving = true
-            observeFlow(readonly, forceCopy)
+            observeFlow(origin)
         }
 
         return false
@@ -77,7 +79,7 @@ class EvalActivity : NoUIActivity() {
      * Shows the Replace/Append dialog when needed and reacts to one-off steps of the flow
      * (launching Text Actions, errors, finishing).
      */
-    private fun observeFlow(readonly: Boolean, forceCopy: Boolean) {
+    private fun observeFlow(origin: ProcessTextOrigin) {
         setContent {
             val state by evalViewModel.uiState.collectAsState()
             if (state is EvalUiState.AskApplyMode) {
@@ -96,8 +98,7 @@ class EvalActivity : NoUIActivity() {
                             textActionsLauncher.launch(
                                 Intent(this@EvalActivity, TextActionActivity::class.java).apply {
                                     putExtra(Intent.EXTRA_PROCESS_TEXT, state.result)
-                                    putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, readonly)
-                                    putExtra(Constants.INTENT_FORCE_COPY, forceCopy)
+                                    putProcessTextOrigin(origin)
                                     putExtra(Constants.INTENT_HUE, themeViewModel.hue.value)
                                 }
                             )

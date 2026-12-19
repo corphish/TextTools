@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.processTextOrigin
 import com.corphish.quicktools.data.TextInputType
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
@@ -88,8 +89,7 @@ class TransformActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (intent.hasExtra(Intent.EXTRA_PROCESS_TEXT)) {
-            val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-            val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
+            val origin = intent.processTextOrigin()
 
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT).toString()
 
@@ -101,7 +101,7 @@ class TransformActivity : ComponentActivity() {
                             onBack = { finish() },
                             onNext = { text ->
                                 startActivity(
-                                    TextActionActivity.handOffIntent(this, text, readonly, forceCopy, themeViewModel.hue.value)
+                                    TextActionActivity.handOffIntent(this, text, origin, themeViewModel.hue.value)
                                 )
                                 finish()
                             },

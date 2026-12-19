@@ -23,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.putProcessTextOrigin
+import com.corphish.quicktools.data.ProcessTextOrigin
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.ui.common.AppScreenHeader
@@ -63,8 +65,8 @@ class SimulationActivity : ComponentActivity() {
                                 type = "text/plain"
                                 setPackage(packageName)
                                 putExtra(Intent.EXTRA_PROCESS_TEXT, it)
-                                putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, false)
-                                putExtra(Constants.INTENT_FORCE_COPY, true)
+                                // Not a real source, so there is nothing to apply the result to
+                                putProcessTextOrigin(ProcessTextOrigin(forceCopy = true))
                                 putExtra(Constants.INTENT_HUE, themeViewModel.hue.value)
                             }
 

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.processTextOrigin
 import com.corphish.quicktools.data.NumberAnalysisResult
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
@@ -61,9 +62,7 @@ class NumberAnalysisActivity : ComponentActivity() {
             intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString() ?: ""
         } else ""
 
-        val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
-        val allowApply = if (forceCopy) false else !readonly
+        val allowApply = intent.processTextOrigin().canApply
 
         setContent {
             AppTheme {

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.processTextOrigin
 import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.data.FindReplaceFilter
 import com.corphish.quicktools.data.FindReplaceHistoryEntry
@@ -82,9 +83,7 @@ class FindAndReplaceActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         if (intent.hasExtra(Intent.EXTRA_PROCESS_TEXT)) {
-            // Treat a missing flag as read-only, so we never offer Apply when it cannot work
-            val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-            val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
+            val origin = intent.processTextOrigin()
 
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT).toString()
             viewModel.initializeWith(text)
@@ -97,7 +96,7 @@ class FindAndReplaceActivity : ComponentActivity() {
                             onBack = { finish() },
                             onComplete = { finalText ->
                                 startActivity(
-                                    TextActionActivity.handOffIntent(this, finalText, readonly, forceCopy, themeViewModel.hue.value)
+                                    TextActionActivity.handOffIntent(this, finalText, origin, themeViewModel.hue.value)
                                 )
                                 finish()
                             }

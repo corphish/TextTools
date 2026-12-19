@@ -31,6 +31,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.putProcessTextOrigin
+import com.corphish.quicktools.data.processTextOrigin
+import com.corphish.quicktools.data.ProcessTextOrigin
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
 import com.corphish.quicktools.functions.IntentAction
@@ -60,15 +63,14 @@ class TextActionActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) ?: ""
-        val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
-        val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
+        val origin = intent.processTextOrigin()
 
         setContent {
             AppTheme {
                 WalkthroughHost(walkthroughs = listOf(Walkthroughs.TEXT_ACTIONS)) {
                     TextActionUI(
                         text = text.toString(),
-                        canBeApplied = !readonly && !forceCopy,
+                        canBeApplied = origin.canApply,
                         onApply = {
                             val resultIntent = Intent()
                             resultIntent.putExtra(Intent.EXTRA_PROCESS_TEXT, it)
@@ -115,21 +117,19 @@ class TextActionActivity : ComponentActivity() {
          *
          * @param context Context used to build the intent.
          * @param text Text to act on.
-         * @param readonly Whether the source text is read-only.
-         * @param forceCopy Whether only copying should be offered.
+         * @param origin Whether the source text is read-only and whether only copying should be
+         *            offered; it is handed on as is.
          * @param hue Theme hue of the calling screen, so Text Actions keeps its colors; null
          *            lets Text Actions pick its own.
          */
         fun handOffIntent(
             context: Context,
             text: String,
-            readonly: Boolean,
-            forceCopy: Boolean,
+            origin: ProcessTextOrigin,
             hue: Float? = null,
         ) = Intent(context, TextActionActivity::class.java).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, text)
-            putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, readonly)
-            putExtra(Constants.INTENT_FORCE_COPY, forceCopy)
+            putProcessTextOrigin(origin)
             hue?.let { putExtra(Constants.INTENT_HUE, it) }
             addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
         }
