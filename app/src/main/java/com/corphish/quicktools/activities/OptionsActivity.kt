@@ -52,8 +52,7 @@ class OptionsActivity : NoUIActivity() {
     override fun handleIntent(intent: Intent): Boolean {
         if (intent.hasExtra(Intent.EXTRA_PROCESS_TEXT)) {
             val text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT).toString()
-            // Treat a missing flag as read-only, so we never offer Apply when it cannot work
-            val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
+            val readonly = intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, false)
             val forceCopy = intent.getBooleanExtra(Constants.INTENT_FORCE_COPY, false)
             setContent {
                 AppTheme {

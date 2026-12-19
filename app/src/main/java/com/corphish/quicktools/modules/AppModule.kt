@@ -16,6 +16,10 @@ import com.corphish.quicktools.repository.TextReplacementRepository
 import com.corphish.quicktools.repository.TextReplacementRepositoryImpl
 import com.corphish.quicktools.repository.TextRepository
 import com.corphish.quicktools.repository.TextRepositoryImpl
+import com.corphish.quicktools.repository.FindReplaceFilterRepository
+import com.corphish.quicktools.repository.FindReplaceFilterRepositoryImpl
+import com.corphish.quicktools.repository.FindReplaceHistoryRepository
+import com.corphish.quicktools.repository.FindReplaceHistoryRepositoryImpl
 import com.corphish.quicktools.repository.TextTemplateRepository
 import com.corphish.quicktools.repository.TextTemplateRepositoryImpl
 import com.corphish.quicktools.repository.TextTransformRepository
@@ -71,6 +75,14 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindTextTemplateRepository(impl: TextTemplateRepositoryImpl): TextTemplateRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFindReplaceFilterRepository(impl: FindReplaceFilterRepositoryImpl): FindReplaceFilterRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFindReplaceHistoryRepository(impl: FindReplaceHistoryRepositoryImpl): FindReplaceHistoryRepository
 
     @Binds
     @Singleton

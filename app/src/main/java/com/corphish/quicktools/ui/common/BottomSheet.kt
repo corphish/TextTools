@@ -37,7 +37,8 @@ const val BOTTOM_SHEET_CLOSE_TAG = "bottom_sheet_close_button"
  * gesture or a swipe closed it.
  * @param modifier Modifier for the sheet's content column, e.g. a test tag.
  * @param closeText Label of the close button.
- * @param content Content between the title and the close button, spaced apart.
+ * @param content Content between the title and the close button, spaced apart. It is given a
+ * function that slides the sheet away and then calls [onDismiss], for content that closes it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,7 +47,7 @@ fun AppBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     closeText: String = stringResource(R.string.done),
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val spacing = TabotaboTheme.dimensions.spacing
     val sheetState = rememberBottomSheetState(
@@ -54,6 +55,12 @@ fun AppBottomSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     val scope = rememberCoroutineScope()
+    // Slide the sheet away first, then report it dismissed
+    val close: () -> Unit = {
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            if (!sheetState.isVisible) onDismiss()
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -73,16 +80,11 @@ fun AppBottomSheet(
                 content = title,
             )
 
-            content()
+            content(close)
 
             PillButton(
                 text = closeText,
-                onClick = {
-                    // Slide the sheet away first, then report it dismissed
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                        if (!sheetState.isVisible) onDismiss()
-                    }
-                },
+                onClick = close,
                 modifier = Modifier
                     .padding(top = spacing.m)
                     .testTag(BOTTOM_SHEET_CLOSE_TAG),

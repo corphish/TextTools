@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -56,9 +55,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class TextActionActivity : ComponentActivity() {
-    // Same instance as the one the screen gets from Hilt, as both are scoped to this activity
-    private val viewModel by viewModels<TextActionViewModel>()
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -72,7 +68,7 @@ class TextActionActivity : ComponentActivity() {
                 WalkthroughHost(walkthroughs = listOf(Walkthroughs.TEXT_ACTIONS)) {
                     TextActionUI(
                         text = text.toString(),
-                        canBeApplied = viewModel.canApply(readonly, forceCopy),
+                        canBeApplied = !readonly && !forceCopy,
                         onApply = {
                             val resultIntent = Intent()
                             resultIntent.putExtra(Intent.EXTRA_PROCESS_TEXT, it)

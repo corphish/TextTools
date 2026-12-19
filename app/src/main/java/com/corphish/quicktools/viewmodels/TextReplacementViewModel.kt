@@ -3,9 +3,11 @@ package com.corphish.quicktools.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.corphish.quicktools.data.FindOptions
+import com.corphish.quicktools.data.FindReplaceRule
 import com.corphish.quicktools.data.PatternValidation
 import com.corphish.quicktools.repository.TextReplacementRepository
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
+import com.corphish.quicktools.usecases.ManageHistoryUseCase
 import com.corphish.quicktools.usecases.PreviewReplacementUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
 import com.corphish.quicktools.usecases.ValidatePatternUseCase
@@ -26,6 +28,7 @@ class TextReplacementViewModel @Inject constructor(
     private val replaceTextUseCase: ReplaceTextUseCase,
     private val validatePatternUseCase: ValidatePatternUseCase,
     private val previewReplacementUseCase: PreviewReplacementUseCase,
+    private val manageHistoryUseCase: ManageHistoryUseCase,
 ) : ViewModel() {
 
     // Main text state from repository
@@ -133,12 +136,14 @@ class TextReplacementViewModel @Inject constructor(
         val ranges = findRanges.value
         val index = _counterIndex.value
         if (ranges.isNotEmpty() && index < ranges.size) {
+            recordHistory()
             replaceTextUseCase.replaceOne(ranges[index], _findText.value, _replaceText.value, _findOptions.value)
             resetCounter()
         }
     }
 
     fun replaceAll() {
+        if (findRanges.value.isNotEmpty()) recordHistory()
         replaceTextUseCase.replaceAll(_findText.value, _replaceText.value, _findOptions.value)
         resetCounter()
     }
@@ -178,6 +183,24 @@ class TextReplacementViewModel @Inject constructor(
      */
     fun endPreview() {
         _previewText.value = null
+    }
+
+    /**
+     * Fills in the find text, the replacement and the matching options from [rule] in one go.
+     */
+    fun applyRule(rule: FindReplaceRule) {
+        _findText.value = rule.find
+        _replaceText.value = rule.replace
+        _findOptions.value = rule.options
+        resetCounter()
+    }
+
+    /** The rule the screen currently has, which is what a replacement uses and what is saved. */
+    fun currentRule() = FindReplaceRule(_findText.value, _replaceText.value, _findOptions.value)
+
+    /** Remembers the current rule as recently used, if it is usable. */
+    private fun recordHistory() {
+        if (patternValidation.value.isValid) manageHistoryUseCase.record(currentRule())
     }
 
     fun setFindText(text: String) {

@@ -69,12 +69,12 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
-    fun testAlwaysOfferApply() {
-        every { sharedPreferences.getBoolean("always_offer_apply", false) } returns true
-        assertEquals(true, repository.getAlwaysOfferApply())
+    fun testKeepFindReplaceHistoryIsOnByDefault() {
+        every { sharedPreferences.getBoolean("keep_find_replace_history", true) } returns true
+        assertEquals(true, repository.getKeepFindReplaceHistory())
 
-        repository.setAlwaysOfferApply(true)
-        verify { editor.putBoolean("always_offer_apply", true) }
+        repository.setKeepFindReplaceHistory(false)
+        verify { editor.putBoolean("keep_find_replace_history", false) }
     }
 
     @Test

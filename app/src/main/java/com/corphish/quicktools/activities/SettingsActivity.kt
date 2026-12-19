@@ -133,6 +133,7 @@ fun Settings(settingsViewModel: SettingsViewModel) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = groupSpacing) {
                             AppSettings(settingsViewModel)
                             EvaluateSettings(settingsViewModel)
+                            FindReplaceSettings(settingsViewModel)
                             TemplateSettings(settingsViewModel)
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = groupSpacing) {
@@ -146,6 +147,7 @@ fun Settings(settingsViewModel: SettingsViewModel) {
                         AppSettings(settingsViewModel)
                         TextSettings(settingsViewModel)
                         EvaluateSettings(settingsViewModel)
+                        FindReplaceSettings(settingsViewModel)
                         TemplateSettings(settingsViewModel)
                         AppInfoSettings(versionName, versionCode, uriHandler)
                         DonateSettings(uriHandler)
@@ -210,7 +212,6 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
     val context = LocalContext.current
     val appMode by settingsViewModel.appMode.collectAsState()
     val appearance by settingsViewModel.appearance.collectAsState()
-    val alwaysOfferApply by settingsViewModel.alwaysOfferApply.collectAsState()
     val appearanceLabels = mapOf(
         Appearance.SYSTEM to stringResource(R.string.appearance_system),
         Appearance.LIGHT to stringResource(R.string.appearance_light),
@@ -249,13 +250,6 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
                 label = { modeLabels.getValue(it) },
             )
         }
-
-        SwitchSetting(
-            title = stringResource(R.string.always_offer_apply_title),
-            description = stringResource(R.string.always_offer_apply_desc),
-            checked = alwaysOfferApply,
-            onCheckedChange = settingsViewModel::updateAlwaysOfferApply,
-        )
 
         SettingsSection(
             title = stringResource(R.string.walkthrough_reset_title),
@@ -393,6 +387,41 @@ fun EvaluateSettings(settingsViewModel: SettingsViewModel) {
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Find and replace settings: whether recent searches are remembered, and deleting the saved
+ * filters and the history.
+ *
+ * @param settingsViewModel Source and sink of the settings.
+ */
+@Composable
+fun FindReplaceSettings(settingsViewModel: SettingsViewModel) {
+    val context = LocalContext.current
+    val keepHistory by settingsViewModel.keepFindReplaceHistory.collectAsState()
+
+    SettingsGroup(title = R.string.title_activity_find_and_replace, icon = R.drawable.ic_find_and_replace) {
+        SwitchSetting(
+            title = stringResource(id = R.string.keep_find_replace_history_title),
+            description = stringResource(id = R.string.keep_find_replace_history_desc),
+            checked = keepHistory,
+            onCheckedChange = settingsViewModel::updateKeepFindReplaceHistory,
+        )
+
+        SettingsSection(
+            title = stringResource(id = R.string.delete_saved_find_replace),
+            description = stringResource(id = R.string.delete_saved_find_replace_desc),
+        ) {
+            SecondaryButton(
+                text = stringResource(R.string.delete),
+                onClick = {
+                    settingsViewModel.clearSavedFindReplace()
+                    Toast.makeText(context, R.string.saved_find_replace_deleted, Toast.LENGTH_SHORT).show()
+                },
+                leadingIcon = { ButtonIcon(R.drawable.ic_delete) },
+            )
         }
     }
 }

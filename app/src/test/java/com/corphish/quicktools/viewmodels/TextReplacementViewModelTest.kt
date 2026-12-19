@@ -4,6 +4,11 @@ import com.corphish.quicktools.MainDispatcherRule
 import com.corphish.quicktools.functions.TextFunctions
 import com.corphish.quicktools.repository.TextReplacementRepositoryImpl
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
+import com.corphish.quicktools.data.FindOptions
+import com.corphish.quicktools.data.FindReplaceRule
+import com.corphish.quicktools.repository.FindReplaceHistoryRepository
+import com.corphish.quicktools.repository.SettingsRepository
+import com.corphish.quicktools.usecases.ManageHistoryUseCase
 import com.corphish.quicktools.usecases.PreviewReplacementUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
 import com.corphish.quicktools.usecases.ValidatePatternUseCase
@@ -12,6 +17,9 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -36,6 +44,9 @@ class TextReplacementViewModelTest {
     private val replaceTextUseCase = ReplaceTextUseCase(repository)
     private val validatePatternUseCase = ValidatePatternUseCase(textFunctions)
     private val previewReplacementUseCase = PreviewReplacementUseCase(textFunctions)
+    private val historyRepository: FindReplaceHistoryRepository = mockk(relaxed = true)
+    private val settingsRepository: SettingsRepository = mockk(relaxed = true)
+    private val manageHistoryUseCase = ManageHistoryUseCase(historyRepository, settingsRepository)
 
     @Before
     fun setUp() {
@@ -45,6 +56,7 @@ class TextReplacementViewModelTest {
             replaceTextUseCase,
             validatePatternUseCase,
             previewReplacementUseCase,
+            manageHistoryUseCase,
         )
     }
 
@@ -247,6 +259,88 @@ class TextReplacementViewModelTest {
 
         viewModel.previewReplaceFirst()
         assertNull(viewModel.previewText.value)
+    }
+
+    @Test
+    fun testApplyRuleFillsEverythingAndResetsTheCounter() = runTest {
+        backgroundScope.launch { viewModel.findRanges.collect() }
+        backgroundScope.launch { viewModel.counterTotal.collect() }
+
+        viewModel.initializeWith("a1 b2 c3")
+        viewModel.setFindText("x")
+        viewModel.incrementCounter()
+
+        val rule = FindReplaceRule("(\\w)(\\d)", "$2$1", FindOptions(ignoreCase = true, useRegex = true))
+        viewModel.applyRule(rule)
+        runCurrent()
+
+        assertEquals(rule, viewModel.currentRule())
+        assertEquals(rule.find, viewModel.findText.value)
+        assertEquals(rule.replace, viewModel.replaceText.value)
+        assertEquals(rule.options, viewModel.findOptions.value)
+        assertEquals(3, viewModel.counterTotal.value)
+        assertEquals(0, viewModel.counterIndex.value)
+    }
+
+    @Test
+    fun testReplaceRecordsTheRuleInHistory() = runTest {
+        every { settingsRepository.getKeepFindReplaceHistory() } returns true
+        backgroundScope.launch { viewModel.findRanges.collect() }
+        backgroundScope.launch { viewModel.patternValidation.collect() }
+
+        viewModel.initializeWith("hello world")
+        viewModel.setFindText("hello")
+        viewModel.setReplaceText("hi")
+        runCurrent()
+
+        viewModel.replaceAll()
+        verify { historyRepository.record(FindReplaceRule("hello", "hi"), any()) }
+
+        viewModel.replaceFirst()
+        verify(exactly = 1) { historyRepository.record(any(), any()) }
+    }
+
+    @Test
+    fun testReplaceFirstRecordsTheRuleInHistory() = runTest {
+        every { settingsRepository.getKeepFindReplaceHistory() } returns true
+        backgroundScope.launch { viewModel.findRanges.collect() }
+        backgroundScope.launch { viewModel.patternValidation.collect() }
+
+        viewModel.initializeWith("hello world")
+        viewModel.setFindText("world")
+        viewModel.setReplaceText("there")
+        runCurrent()
+
+        viewModel.replaceFirst()
+
+        verify { historyRepository.record(FindReplaceRule("world", "there"), any()) }
+    }
+
+    @Test
+    fun testNothingIsRecordedWithoutMatchesPreviewsOrBadPatterns() = runTest {
+        every { settingsRepository.getKeepFindReplaceHistory() } returns true
+        backgroundScope.launch { viewModel.findRanges.collect() }
+        backgroundScope.launch { viewModel.patternValidation.collect() }
+
+        viewModel.initializeWith("hello")
+        viewModel.setFindText("xyz")
+        viewModel.setReplaceText("hi")
+        runCurrent()
+        viewModel.replaceAll()
+        viewModel.replaceFirst()
+
+        viewModel.setFindText("hello")
+        runCurrent()
+        viewModel.previewReplaceAll()
+        viewModel.previewReplaceFirst()
+        viewModel.endPreview()
+
+        viewModel.setUseRegex(true)
+        viewModel.setFindText("(")
+        runCurrent()
+        viewModel.replaceAll()
+
+        verify(exactly = 0) { historyRepository.record(any(), any()) }
     }
 
     @Test

@@ -67,6 +67,9 @@ object WalkthroughTargets {
     /** Replace row on the find and replace screen, only while [FIND_REPLACE_REGEX_FIND] is. */
     const val FIND_REPLACE_REGEX_REPLACE = "find_replace_regex_replace"
 
+    /** Saved filters button on the find and replace screen. */
+    const val FIND_REPLACE_SAVED = "find_replace_saved"
+
     /** Replace and replace all buttons on the find and replace screen. */
     const val FIND_REPLACE_REPLACE_BUTTONS = "find_replace_replace_buttons"
 
@@ -151,16 +154,18 @@ object Walkthroughs {
         ),
     )
 
-    /** Tour of the find and replace screen: text, find, replace, previews, tools and Next. */
+    /** Tour of the find and replace screen: text, find, replace, previews, saved filters, tools and Next. */
     val FIND_REPLACE = Walkthrough(
         key = "find_replace",
         // 2: added the preview step and moved the matching options into a sheet
-        version = 2,
+        // 3: added the saved filters step
+        version = 3,
         steps = listOf(
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_TEXT, R.string.walkthrough_find_replace_text_title, R.string.walkthrough_find_replace_text_body),
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_FIND, R.string.walkthrough_find_replace_find_title, R.string.walkthrough_find_replace_find_body),
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_REPLACE, R.string.walkthrough_find_replace_replace_title, R.string.walkthrough_find_replace_replace_body),
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_REPLACE_BUTTONS, R.string.walkthrough_find_replace_preview_title, R.string.walkthrough_find_replace_preview_body),
+            WalkthroughStep(WalkthroughTargets.FIND_REPLACE_SAVED, R.string.walkthrough_find_replace_saved_title, R.string.walkthrough_find_replace_saved_body),
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_TOOLS, R.string.walkthrough_find_replace_tools_title, R.string.walkthrough_find_replace_tools_body),
             WalkthroughStep(WalkthroughTargets.FIND_REPLACE_NEXT, R.string.walkthrough_find_replace_next_title, R.string.walkthrough_find_replace_next_body),
         ),

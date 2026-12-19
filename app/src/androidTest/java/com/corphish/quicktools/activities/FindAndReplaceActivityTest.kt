@@ -1,5 +1,6 @@
 package com.corphish.quicktools.activities
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -27,6 +28,11 @@ class FindAndReplaceActivityTest {
     @Before
     fun init() {
         hiltRule.inject()
+
+        // Filters and history are stored on the device, so start every test without any
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("find_replace_filters", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("find_replace_history", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
     @Test
@@ -234,6 +240,70 @@ class FindAndReplaceActivityTest {
                 .performClick()
             composeTestRule.onNodeWithTag("main_input")
                 .assertTextContains("hi world hi")
+        }
+    }
+
+    @Test
+    fun testSaveFilterAndApplyItAgain() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "hello world")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input").performTextInput("hello")
+            composeTestRule.onNodeWithTag("replace_input").performTextInput("hi")
+
+            // Save what is on the screen as a filter
+            composeTestRule.onNodeWithTag("saved_button").performClick()
+            composeTestRule.onNodeWithTag("save_current_filter_button").performClick()
+            composeTestRule.onNodeWithTag("filter_name_input").performTextInput("Greeting")
+            composeTestRule.onNodeWithText("Save").performClick()
+            composeTestRule.onNodeWithText("Greeting").assertIsDisplayed()
+
+            // Close the sheet and clear the screen
+            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                composeTestRule.onAllNodesWithTag("saved_rules_sheet").fetchSemanticsNodes().isEmpty()
+            }
+            composeTestRule.onNodeWithTag("find_input").performTextClearance()
+            composeTestRule.onNodeWithTag("replace_input").performTextClearance()
+
+            // Tapping the filter fills the screen in again and closes the sheet
+            composeTestRule.onNodeWithTag("saved_button").performClick()
+            composeTestRule.onNodeWithText("Greeting").performClick()
+            composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                composeTestRule.onAllNodesWithTag("saved_rules_sheet").fetchSemanticsNodes().isEmpty()
+            }
+            composeTestRule.onNodeWithTag("find_input").assertTextContains("hello")
+            composeTestRule.onNodeWithTag("replace_input").assertTextContains("hi")
+        }
+    }
+
+    @Test
+    fun testReplaceShowsUpInRecentAndCanBeSavedFromThere() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "hello world")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input").performTextInput("hello")
+            composeTestRule.onNodeWithTag("replace_input").performTextInput("hi")
+            composeTestRule.onNodeWithTag("replace_all_button").performClick()
+
+            composeTestRule.onNodeWithTag("saved_button").performClick()
+            composeTestRule.onAllNodesWithTag("history_card").assertCountEquals(1)
+        }
+    }
+
+    @Test
+    fun testSavingNeedsSomethingToFind() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "hello world")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("saved_button").performClick()
+            composeTestRule.onNodeWithTag("save_current_filter_button").assertIsNotEnabled()
         }
     }
 }

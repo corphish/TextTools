@@ -5,6 +5,8 @@ import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.repository.AppMode
 import com.corphish.quicktools.repository.ContextMenuOptionsRepository
 import com.corphish.quicktools.repository.SettingsRepository
+import com.corphish.quicktools.usecases.ManageFiltersUseCase
+import com.corphish.quicktools.usecases.ManageHistoryUseCase
 import com.corphish.quicktools.usecases.ManageTemplatesUseCase
 import com.corphish.quicktools.usecases.ThemeUseCase
 import com.corphish.quicktools.usecases.WalkthroughUseCase
@@ -32,6 +34,8 @@ class SettingsViewModelTest {
     private val settingsRepository: SettingsRepository = mockk(relaxed = true)
     private val contextMenuOptionsRepository: ContextMenuOptionsRepository = mockk(relaxed = true)
     private val manageTemplatesUseCase: ManageTemplatesUseCase = mockk(relaxed = true)
+    private val manageFiltersUseCase: ManageFiltersUseCase = mockk(relaxed = true)
+    private val manageHistoryUseCase: ManageHistoryUseCase = mockk(relaxed = true)
     private val themeUseCase: ThemeUseCase = mockk(relaxed = true)
     private val walkthroughUseCase: WalkthroughUseCase = mockk(relaxed = true)
     private val appearance = MutableStateFlow(Appearance.DARK)
@@ -45,7 +49,7 @@ class SettingsViewModelTest {
         every { contextMenuOptionsRepository.getCurrentAppMode() } returns AppMode.SINGLE
         every { themeUseCase.appearance } returns appearance
         
-        viewModel = SettingsViewModel(settingsRepository, contextMenuOptionsRepository, manageTemplatesUseCase, themeUseCase, walkthroughUseCase)
+        viewModel = SettingsViewModel(settingsRepository, contextMenuOptionsRepository, manageTemplatesUseCase, manageFiltersUseCase, manageHistoryUseCase, themeUseCase, walkthroughUseCase)
     }
 
     @Test
@@ -88,10 +92,19 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun testUpdateAlwaysOfferApply() {
-        viewModel.updateAlwaysOfferApply(true)
-        verify { settingsRepository.setAlwaysOfferApply(true) }
-        assertEquals(true, viewModel.alwaysOfferApply.value)
+    fun testUpdateKeepFindReplaceHistory() {
+        viewModel.updateKeepFindReplaceHistory(false)
+
+        verify { settingsRepository.setKeepFindReplaceHistory(false) }
+        assertEquals(false, viewModel.keepFindReplaceHistory.value)
+    }
+
+    @Test
+    fun testClearSavedFindReplace() {
+        viewModel.clearSavedFindReplace()
+
+        verify { manageFiltersUseCase.clearAll() }
+        verify { manageHistoryUseCase.clear() }
     }
 
     @Test

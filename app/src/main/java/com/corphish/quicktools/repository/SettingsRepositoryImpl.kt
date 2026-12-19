@@ -15,7 +15,7 @@ class SettingsRepositoryImpl @Inject constructor(
     private val _decimalPoints = "decimal_points"
     private val _evaluateResultMode = "eval_result_mode"
     private val _onboardingDone = "onboarding_done"
-    private val _alwaysOfferApply = "always_offer_apply"
+    private val _keepFindReplaceHistory = "keep_find_replace_history"
 
     private val _sharedPreferenceManager = context.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE)
 
@@ -62,12 +62,12 @@ class SettingsRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getAlwaysOfferApply() =
-        _sharedPreferenceManager.getBoolean(_alwaysOfferApply, false)
+    override fun getKeepFindReplaceHistory() =
+        _sharedPreferenceManager.getBoolean(_keepFindReplaceHistory, true)
 
-    override fun setAlwaysOfferApply(enabled: Boolean) {
+    override fun setKeepFindReplaceHistory(enabled: Boolean) {
         _sharedPreferenceManager.edit {
-            putBoolean(_alwaysOfferApply, enabled)
+            putBoolean(_keepFindReplaceHistory, enabled)
         }
     }
 

@@ -21,11 +21,11 @@ interface SettingsRepository {
     fun setEvaluateResultMode(mode: Int)
 
     /**
-     * Whether Apply is offered even when the source app reports the selected text as read-only.
+     * Whether the find and replace rules that were used are remembered as recent history.
      */
-    fun getAlwaysOfferApply(): Boolean
+    fun getKeepFindReplaceHistory(): Boolean
 
-    fun setAlwaysOfferApply(enabled: Boolean)
+    fun setKeepFindReplaceHistory(enabled: Boolean)
 
     fun getOnboardingDone(): Boolean
 

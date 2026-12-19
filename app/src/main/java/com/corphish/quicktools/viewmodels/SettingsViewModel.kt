@@ -8,6 +8,8 @@ import com.corphish.quicktools.data.Constants
 import com.corphish.quicktools.repository.AppMode
 import com.corphish.quicktools.repository.ContextMenuOptionsRepository
 import com.corphish.quicktools.repository.SettingsRepository
+import com.corphish.quicktools.usecases.ManageFiltersUseCase
+import com.corphish.quicktools.usecases.ManageHistoryUseCase
 import com.corphish.quicktools.usecases.ManageTemplatesUseCase
 import com.corphish.quicktools.usecases.ThemeUseCase
 import com.corphish.quicktools.usecases.WalkthroughUseCase
@@ -22,6 +24,8 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val contextMenuOptionsRepository: ContextMenuOptionsRepository,
     private val manageTemplatesUseCase: ManageTemplatesUseCase,
+    private val manageFiltersUseCase: ManageFiltersUseCase,
+    private val manageHistoryUseCase: ManageHistoryUseCase,
     private val themeUseCase: ThemeUseCase,
     private val walkthroughUseCase: WalkthroughUseCase,
 ): ViewModel() {
@@ -30,7 +34,7 @@ class SettingsViewModel @Inject constructor(
     private val _prependCountryCodeIsValid = MutableStateFlow(Constants.COUNTRY_CODE_REGEX.matches(_prependCountryCode.value ?: ""))
     private val _decimalPoints = MutableStateFlow(settingsRepository.getDecimalPoints())
     private val _evalResultMode = MutableStateFlow(settingsRepository.getEvaluateResultMode())
-    private val _alwaysOfferApply = MutableStateFlow(settingsRepository.getAlwaysOfferApply())
+    private val _keepFindReplaceHistory = MutableStateFlow(settingsRepository.getKeepFindReplaceHistory())
     private val _appVersionName = MutableStateFlow(BuildConfig.VERSION_NAME)
     private val _appVersionCode = MutableStateFlow(BuildConfig.VERSION_CODE)
     private val _appMode = MutableStateFlow(contextMenuOptionsRepository.getCurrentAppMode())
@@ -40,7 +44,7 @@ class SettingsViewModel @Inject constructor(
     val prependCountryCodeIsValid: StateFlow<Boolean> = _prependCountryCodeIsValid
     val decimalPoints: StateFlow<Int> = _decimalPoints
     val evalResultMode: StateFlow<Int> = _evalResultMode
-    val alwaysOfferApply: StateFlow<Boolean> = _alwaysOfferApply
+    val keepFindReplaceHistory: StateFlow<Boolean> = _keepFindReplaceHistory
     val appVersionName: StateFlow<String> = _appVersionName
     val appVersionCode: StateFlow<Int> = _appVersionCode
     val appMode: StateFlow<AppMode> = _appMode
@@ -88,11 +92,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Sets whether Apply is offered even for text the source app reports as read-only.
+     * Sets whether the find and replace rules that were used are remembered as recent history.
+     * Turning it off keeps what was already remembered; deleting it is a separate action.
      */
-    fun updateAlwaysOfferApply(enabled: Boolean) {
-        settingsRepository.setAlwaysOfferApply(enabled)
-        _alwaysOfferApply.value = enabled
+    fun updateKeepFindReplaceHistory(enabled: Boolean) {
+        settingsRepository.setKeepFindReplaceHistory(enabled)
+        _keepFindReplaceHistory.value = enabled
+    }
+
+    /** Deletes every saved find and replace filter and the recent history. */
+    fun clearSavedFindReplace() {
+        manageFiltersUseCase.clearAll()
+        manageHistoryUseCase.clear()
     }
 
     fun updateAppMode(mode: AppMode) {
