@@ -399,6 +399,28 @@ class TextFunctions @Inject constructor() {
     }
 
     /**
+     * Replaces only the single occurrence at [range] and returns the whole resulting text.
+     *
+     * @param mainInput The string the occurrence was found in.
+     * @param range Range of the occurrence, as returned by [findOccurrences].
+     * @param findText The string or pattern that was searched for.
+     * @param replacement The replacement text; capture groups are expanded in regex mode.
+     * @param options Matching options.
+     * @return The text after replacement, or null if there is no such occurrence or the
+     * replacement cannot be expanded.
+     */
+    fun replaceOne(
+        mainInput: String,
+        range: TextRange,
+        findText: String,
+        replacement: String,
+        options: FindOptions
+    ): String? {
+        val expanded = replacementFor(mainInput, range, findText, replacement, options) ?: return null
+        return mainInput.substring(0, range.start) + expanded + mainInput.substring(range.end)
+    }
+
+    /**
      * Checks that the search pattern is a valid regular expression and, if there is a match,
      * that the replacement can be expanded for it. Always valid in literal mode.
      *

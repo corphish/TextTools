@@ -4,6 +4,7 @@ import com.corphish.quicktools.MainDispatcherRule
 import com.corphish.quicktools.functions.TextFunctions
 import com.corphish.quicktools.repository.TextReplacementRepositoryImpl
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
+import com.corphish.quicktools.usecases.PreviewReplacementUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
 import com.corphish.quicktools.usecases.ValidatePatternUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,6 +15,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -33,6 +35,7 @@ class TextReplacementViewModelTest {
     private val findOccurrencesUseCase = FindOccurrencesUseCase(textFunctions)
     private val replaceTextUseCase = ReplaceTextUseCase(repository)
     private val validatePatternUseCase = ValidatePatternUseCase(textFunctions)
+    private val previewReplacementUseCase = PreviewReplacementUseCase(textFunctions)
 
     @Before
     fun setUp() {
@@ -41,6 +44,7 @@ class TextReplacementViewModelTest {
             findOccurrencesUseCase,
             replaceTextUseCase,
             validatePatternUseCase,
+            previewReplacementUseCase,
         )
     }
 
@@ -192,6 +196,57 @@ class TextReplacementViewModelTest {
         runCurrent()
         assertTrue(viewModel.wholeWord.value)
         assertEquals(1, viewModel.counterTotal.value)
+    }
+
+    @Test
+    fun testPreviewReplaceAllDoesNotChangeText() = runTest {
+        backgroundScope.launch { viewModel.mainText.collect() }
+        backgroundScope.launch { viewModel.findRanges.collect() }
+        backgroundScope.launch { viewModel.undoState.collect() }
+
+        viewModel.initializeWith("hello world hello")
+        viewModel.setFindText("hello")
+        viewModel.setReplaceText("hi")
+        runCurrent()
+
+        viewModel.previewReplaceAll()
+        assertEquals("hi world hi", viewModel.previewText.value)
+        assertEquals("hello world hello", viewModel.mainText.value)
+        assertFalse(viewModel.undoState.value)
+
+        viewModel.endPreview()
+        assertNull(viewModel.previewText.value)
+        assertEquals("hello world hello", viewModel.mainText.value)
+    }
+
+    @Test
+    fun testPreviewReplaceFirstUsesCurrentMatch() = runTest {
+        backgroundScope.launch { viewModel.findRanges.collect() }
+
+        viewModel.initializeWith("hello world hello")
+        viewModel.setFindText("hello")
+        viewModel.setReplaceText("hi")
+        runCurrent()
+
+        viewModel.previewReplaceFirst()
+        assertEquals("hi world hello", viewModel.previewText.value)
+
+        viewModel.endPreview()
+        viewModel.incrementCounter()
+        viewModel.previewReplaceFirst()
+        assertEquals("hello world hi", viewModel.previewText.value)
+    }
+
+    @Test
+    fun testPreviewReplaceFirstWithoutMatchDoesNothing() = runTest {
+        backgroundScope.launch { viewModel.findRanges.collect() }
+
+        viewModel.initializeWith("hello")
+        viewModel.setFindText("xyz")
+        runCurrent()
+
+        viewModel.previewReplaceFirst()
+        assertNull(viewModel.previewText.value)
     }
 
     @Test

@@ -203,4 +203,37 @@ class FindAndReplaceActivityTest {
                 .assertIsDisplayed()
         }
     }
+
+    @Test
+    fun testHoldingReplaceAllPreviewsAndReleaseRestores() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "hello world hello")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input")
+                .performTextInput("hello")
+            composeTestRule.onNodeWithTag("replace_input")
+                .performTextInput("hi")
+
+            composeTestRule.onNodeWithTag("replace_all_button")
+                .performTouchInput {
+                    down(center)
+                    advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+                }
+            composeTestRule.onNodeWithTag("main_input")
+                .assertTextContains("hi world hi")
+
+            composeTestRule.onNodeWithTag("replace_all_button")
+                .performTouchInput { up() }
+            composeTestRule.onNodeWithTag("main_input")
+                .assertTextContains("hello world hello")
+
+            // A plain tap still replaces
+            composeTestRule.onNodeWithTag("replace_all_button")
+                .performClick()
+            composeTestRule.onNodeWithTag("main_input")
+                .assertTextContains("hi world hi")
+        }
+    }
 }

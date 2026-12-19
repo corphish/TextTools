@@ -44,6 +44,7 @@ import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.common.CheckButtonGroup
 import com.corphish.quicktools.ui.common.CheckOption
 import com.corphish.quicktools.ui.common.FocusedFirstWord
+import com.corphish.quicktools.ui.common.PressAndHold
 import com.corphish.quicktools.ui.common.PillIconButton
 import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
@@ -131,6 +132,7 @@ fun FindAndReplace(
     val patternValidation by viewModel.patternValidation.collectAsState()
     val undoState by viewModel.undoState.collectAsState()
     val redoState by viewModel.redoState.collectAsState()
+    val previewText by viewModel.previewText.collectAsState()
     var showMatchingOptions by rememberSaveable { mutableStateOf(false) }
 
     val visualTransformation = remember(findRanges, counterIndex, colors) {
@@ -186,7 +188,12 @@ fun FindAndReplace(
                         isError = patternValidation.replaceError != null,
                         supportingText = patternValidation.replaceError,
                     )
-                    ReplaceButtons(viewModel, counterTotal, patternValidation.isValid)
+                    ReplaceButtons(
+                        viewModel = viewModel,
+                        counterTotal = counterTotal,
+                        patternIsValid = patternValidation.isValid,
+                        modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REPLACE_BUTTONS),
+                    )
                 }
 
                 ActionButtons(
@@ -210,17 +217,22 @@ fun FindAndReplace(
         },
         landscapePaneArrangement = Arrangement.Bottom,
     ) {
+        val isPreviewing = previewText != null
+
         AppTextField(
-            value = mainTextState,
-            onValueChange = { viewModel.updateMainText(it) },
+            // A preview only shows what a replacement would do, so it cannot be edited
+            value = previewText ?: mainTextState,
+            onValueChange = { if (!isPreviewing) viewModel.updateMainText(it) },
             modifier = Modifier
                 .fillMaxSize()
                 .walkthroughTarget(WalkthroughTargets.FIND_REPLACE_TEXT),
             textFieldModifier = Modifier
                 .fillMaxSize()
                 .testTag("main_input"),
-            label = stringResource(id = R.string.input),
-            visualTransformation = visualTransformation
+            label = stringResource(id = if (isPreviewing) R.string.preview else R.string.input),
+            highlighted = isPreviewing,
+            // The matches belong to the real text, not to the preview
+            visualTransformation = if (isPreviewing) VisualTransformation.None else visualTransformation
         )
     }
 
@@ -306,8 +318,10 @@ fun FindButtons(viewModel: TextReplacementViewModel, findText: String, modifier:
 
 /**
  * Replace current / replace all buttons. An empty replacement is allowed, and removes the matches.
+ * Pressing and holding either one previews what it would do in the text; releasing brings the
+ * real text back, and a plain tap replaces.
  *
- * @param viewModel Performs the replacements.
+ * @param viewModel Performs and previews the replacements.
  * @param counterTotal Number of matches; buttons are disabled when there are none.
  * @param patternIsValid Whether the pattern and replacement are usable; buttons are disabled when not.
  * @param modifier Modifier for the row.
@@ -322,21 +336,33 @@ fun ReplaceButtons(
     val enabled = counterTotal > 0 && patternIsValid
 
     Row(modifier = modifier) {
-        IconAction(
-            onClick = { viewModel.replaceFirst() },
-            contentDescription = stringResource(R.string.replace),
+        PressAndHold(
+            onHoldStart = viewModel::previewReplaceFirst,
+            onHoldEnd = viewModel::endPreview,
             enabled = enabled,
-            modifier = Modifier.testTag("replace_button")
         ) {
-            ButtonIcon(R.drawable.ic_done)
+            IconAction(
+                onClick = { viewModel.replaceFirst() },
+                contentDescription = stringResource(R.string.replace),
+                enabled = enabled,
+                modifier = Modifier.testTag("replace_button")
+            ) {
+                ButtonIcon(R.drawable.ic_done)
+            }
         }
-        IconAction(
-            onClick = { viewModel.replaceAll() },
-            contentDescription = stringResource(R.string.replace_all),
+        PressAndHold(
+            onHoldStart = viewModel::previewReplaceAll,
+            onHoldEnd = viewModel::endPreview,
             enabled = enabled,
-            modifier = Modifier.testTag("replace_all_button")
         ) {
-            ButtonIcon(R.drawable.ic_done_all)
+            IconAction(
+                onClick = { viewModel.replaceAll() },
+                contentDescription = stringResource(R.string.replace_all),
+                enabled = enabled,
+                modifier = Modifier.testTag("replace_all_button")
+            ) {
+                ButtonIcon(R.drawable.ic_done_all)
+            }
         }
     }
 }

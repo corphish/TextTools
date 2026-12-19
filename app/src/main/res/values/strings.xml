@@ -93,6 +93,7 @@
     <string name="replace">Replace</string>
     <string name="find">Find</string>
     <string name="ignore_case">Ignore case</string>
+    <string name="preview">Preview</string>
     <string name="matching_options">Matching Options</string>
     <string name="whole_word">Whole word</string>
     <string name="use_regex">Regex</string>
@@ -119,7 +120,6 @@
     <string name="add_prefix_suffix">Add prefix/suffix</string>
     <string name="number_lines">Number lines</string>
     <string name="reverse_text">Reverse text</string>
-    <string name="preview">Preview</string>
     <string name="input">Input text</string>
     <string name="none">None</string>
     <string name="remove_first">Remove first</string>
@@ -338,6 +338,8 @@
     <string name="walkthrough_find_replace_find_body">Type what to look for, then use the arrows to move between matches.</string>
     <string name="walkthrough_find_replace_replace_title">Replace them</string>
     <string name="walkthrough_find_replace_replace_body">Type the replacement, then replace the current match or all matches at once.</string>
+    <string name="walkthrough_find_replace_preview_title">Preview first</string>
+    <string name="walkthrough_find_replace_preview_body">Press and hold a replace button to see the result in your text. Let go to go back. Nothing changes until you tap.</string>
     <string name="walkthrough_find_replace_tools_title">Fine-tune</string>
     <string name="walkthrough_find_replace_tools_body">Change how matches are found, undo or redo changes, or reset to the original text.</string>
     <string name="walkthrough_find_replace_next_title">Use the result</string>

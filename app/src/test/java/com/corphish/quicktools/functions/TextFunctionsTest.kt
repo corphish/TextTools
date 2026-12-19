@@ -232,6 +232,24 @@ class TextFunctionsTest {
     }
 
     @Test
+    fun testReplaceOne() {
+        val options = FindOptions()
+        assertEquals("hi world hello", textFunctions.replaceOne("hello world hello", TextRange(0, 5), "hello", "hi", options))
+        assertEquals("hello world hi", textFunctions.replaceOne("hello world hello", TextRange(12, 17), "hello", "hi", options))
+    }
+
+    @Test
+    fun testReplaceOne_ExpandsCaptureGroups() {
+        val options = FindOptions(useRegex = true)
+        assertEquals("a1 2b", textFunctions.replaceOne("a1 b2", TextRange(3, 5), "(\\w)(\\d)", "\$2\$1", options))
+    }
+
+    @Test
+    fun testReplaceOne_NoSuchMatch() {
+        assertNull(textFunctions.replaceOne("hello", TextRange(1, 3), "hello", "x", FindOptions()))
+    }
+
+    @Test
     fun testValidatePattern() {
         val options = FindOptions(useRegex = true)
         assertTrue(textFunctions.validatePattern("abc", "b", "x", options).isValid)

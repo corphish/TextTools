@@ -25,6 +25,14 @@ class WalkthroughTest {
     }
 
     @Test
+    fun testFindReplaceWalkthrough_ExplainsPreview() {
+        val targets = Walkthroughs.FIND_REPLACE.targetIds
+        assertTrue(targets.contains(WalkthroughTargets.FIND_REPLACE_REPLACE_BUTTONS))
+        // The tour changed with the preview step, so it is shown again
+        assertTrue(Walkthroughs.FIND_REPLACE.version > 1)
+    }
+
+    @Test
     fun testAppWalkthroughs_HaveUniqueKeys() {
         val keys = Walkthroughs.ALL.map { it.key }
         assertEquals(keys.size, keys.toSet().size)

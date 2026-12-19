@@ -6,6 +6,7 @@ import com.corphish.quicktools.data.FindOptions
 import com.corphish.quicktools.data.PatternValidation
 import com.corphish.quicktools.repository.TextReplacementRepository
 import com.corphish.quicktools.usecases.FindOccurrencesUseCase
+import com.corphish.quicktools.usecases.PreviewReplacementUseCase
 import com.corphish.quicktools.usecases.ReplaceTextUseCase
 import com.corphish.quicktools.usecases.ValidatePatternUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +25,7 @@ class TextReplacementViewModel @Inject constructor(
     private val findOccurrencesUseCase: FindOccurrencesUseCase,
     private val replaceTextUseCase: ReplaceTextUseCase,
     private val validatePatternUseCase: ValidatePatternUseCase,
+    private val previewReplacementUseCase: PreviewReplacementUseCase,
 ) : ViewModel() {
 
     // Main text state from repository
@@ -68,6 +70,10 @@ class TextReplacementViewModel @Inject constructor(
         SharingStarted.Eagerly,
         false
     )
+
+    // Text a replacement would produce while it is being previewed; null when not previewing
+    private val _previewText = MutableStateFlow<String?>(null)
+    val previewText = _previewText.asStateFlow()
 
     // Counter states
     private val _counterIndex = MutableStateFlow(0)
@@ -135,6 +141,43 @@ class TextReplacementViewModel @Inject constructor(
     fun replaceAll() {
         replaceTextUseCase.replaceAll(_findText.value, _replaceText.value, _findOptions.value)
         resetCounter()
+    }
+
+    /**
+     * Starts previewing replacing the current match, without changing the text.
+     * Does nothing if there is no current match.
+     */
+    fun previewReplaceFirst() {
+        val ranges = findRanges.value
+        val index = _counterIndex.value
+        if (index in ranges.indices) {
+            _previewText.value = previewReplacementUseCase.previewOne(
+                textReplacementRepository.state.value.currentText,
+                ranges[index],
+                _findText.value,
+                _replaceText.value,
+                _findOptions.value
+            )
+        }
+    }
+
+    /**
+     * Starts previewing replacing all matches, without changing the text.
+     */
+    fun previewReplaceAll() {
+        _previewText.value = previewReplacementUseCase.previewAll(
+            textReplacementRepository.state.value.currentText,
+            _findText.value,
+            _replaceText.value,
+            _findOptions.value
+        )
+    }
+
+    /**
+     * Ends any preview, bringing the real text back.
+     */
+    fun endPreview() {
+        _previewText.value = null
     }
 
     fun setFindText(text: String) {
