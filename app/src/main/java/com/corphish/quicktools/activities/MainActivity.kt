@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.toggleable
@@ -97,10 +99,12 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * Main screen: screen title with edit and settings actions, a grid of feature tiles and a
- * Simulate button. Tapping a tile shows its details; in edit mode it turns the feature on or
- * off instead, and enabled features glow. The grid always has two columns. In landscape the
- * header and Simulate button sit at the bottom of the right pane (see [AppScreenScaffold]).
+ * Main screen: screen title with edit and settings actions, a short description, a grid of
+ * feature tiles and a Simulate button. In portrait the description is the first item of the
+ * grid and scrolls with the tiles; in landscape it stays under the title in the header. Tapping
+ * a tile shows its details; in edit mode it turns the feature on or off instead, and enabled
+ * features glow. The grid always has two columns. In landscape the header and Simulate button
+ * sit at the bottom of the right pane (see [AppScreenScaffold]).
  * The first tile, the actions and the Simulate button are
  * targets of [Walkthroughs.MAIN].
  *
@@ -115,53 +119,36 @@ fun Greeting(
     val appMode by viewModel.appMode.collectAsState()
     var shouldEdit by rememberSaveable { mutableStateOf(false) }
     var detailsFeatureId by rememberSaveable { mutableStateOf<FeatureIds?>(null) }
-    val spacing = TabotaboTheme.dimensions.spacing
 
-    val header: @Composable () -> Unit = {
-        MainHeader(
-            shouldEdit = shouldEdit,
-            onEditToggle = { shouldEdit = !shouldEdit },
-            onSettings = { context.startActivity(Intent(context, SettingsActivity::class.java)) },
-        )
-    }
-    val actions: @Composable ColumnScope.() -> Unit = {
-        PrimaryButton(
-            text = stringResource(R.string.simulate),
-            onClick = { context.startActivity(Intent(context, SimulationActivity::class.java)) },
-            modifier = Modifier.walkthroughTarget(WalkthroughTargets.MAIN_SIMULATE),
-            leadingIcon = { ButtonIcon(R.drawable.ic_simulate) },
-        )
-    }
-    val grid: @Composable BoxScope.() -> Unit = {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(TILE_COLUMNS),
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.m),
-            verticalArrangement = Arrangement.spacedBy(spacing.m),
-        ) {
-            items(Feature.LIST, key = { it.id }, contentType = { "feature_tile" }) { feature ->
-                FeatureTile(
-                    feature = feature,
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // In portrait the description scrolls with the tiles; in landscape it stays in the header
+        val isLandscape = maxWidth > maxHeight
+
+        AppScreenScaffold(
+            header = {
+                MainHeader(
                     shouldEdit = shouldEdit,
-                    enabled = enabledFeatures.contains(feature.id),
-                    onFeatureEnabledOrDisabled = viewModel::enableOrDisableFeature,
-                    onClick = { detailsFeatureId = feature.id },
-                    modifier = if (feature == Feature.LIST.first()) {
-                        Modifier.walkthroughTarget(WalkthroughTargets.MAIN_FEATURE_TILE)
-                    } else {
-                        Modifier
-                    },
+                    showDescription = isLandscape,
+                    onEditToggle = { shouldEdit = !shouldEdit },
+                    onSettings = { context.startActivity(Intent(context, SettingsActivity::class.java)) },
                 )
-            }
+            },
+            actions = {
+                MainActions(
+                    onSimulate = { context.startActivity(Intent(context, SimulationActivity::class.java)) },
+                )
+            },
+            landscapePaneArrangement = Arrangement.Bottom,
+        ) {
+            MainGrid(
+                shouldEdit = shouldEdit,
+                showDescription = !isLandscape,
+                enabledFeatures = enabledFeatures,
+                onFeatureEnabledOrDisabled = viewModel::enableOrDisableFeature,
+                onFeatureClick = { detailsFeatureId = it },
+            )
         }
     }
-
-    AppScreenScaffold(
-        header = header,
-        actions = actions,
-        landscapePaneArrangement = Arrangement.Bottom,
-        content = grid,
-    )
 
     Feature.LIST.firstOrNull { it.id == detailsFeatureId }?.let { feature ->
         FeatureDetailsDialog(
@@ -177,16 +164,17 @@ fun Greeting(
 }
 
 /**
- * Screen title with edit and settings actions, above a short description (or, in edit mode, an
- * explanation of editing).
+ * Screen title with edit and settings actions, and optionally the description under it.
  *
  * @param shouldEdit Whether the screen is in edit mode.
+ * @param showDescription Whether to show the description under the title.
  * @param onEditToggle Turns edit mode on or off.
  * @param onSettings Opens the settings.
  */
 @Composable
 private fun MainHeader(
     shouldEdit: Boolean,
+    showDescription: Boolean,
     onEditToggle: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -210,10 +198,86 @@ private fun MainHeader(
                 ButtonIcon(R.drawable.ic_settings)
             }
         }
-        Subtitle(
-            text = stringResource(if (shouldEdit) R.string.edit_modes else R.string.app_desc_short),
-            maxLines = Int.MAX_VALUE,
-        )
+        if (showDescription) MainDescription(shouldEdit)
+    }
+}
+
+/**
+ * Short description of the app, or, in edit mode, an explanation of editing.
+ *
+ * @param shouldEdit Whether the screen is in edit mode.
+ */
+@Composable
+private fun MainDescription(shouldEdit: Boolean) {
+    Subtitle(
+        text = stringResource(if (shouldEdit) R.string.edit_modes else R.string.app_desc_short),
+        maxLines = Int.MAX_VALUE,
+    )
+}
+
+/** Key of the description item at the top of the tile grid. */
+private const val DESCRIPTION_KEY = "description"
+
+/**
+ * Buttons under the content in portrait, or under the header in landscape: Simulate.
+ *
+ * @param onSimulate Opens the simulation screen.
+ */
+@Composable
+private fun ColumnScope.MainActions(onSimulate: () -> Unit) {
+    PrimaryButton(
+        text = stringResource(R.string.simulate),
+        onClick = onSimulate,
+        modifier = Modifier.walkthroughTarget(WalkthroughTargets.MAIN_SIMULATE),
+        leadingIcon = { ButtonIcon(R.drawable.ic_simulate) },
+    )
+}
+
+/**
+ * Two-column grid of the feature tiles, optionally starting with the description, which then
+ * scrolls with the tiles.
+ *
+ * @param shouldEdit Whether the screen is in edit mode.
+ * @param showDescription Whether the grid starts with the description.
+ * @param enabledFeatures Ids of the features that are turned on.
+ * @param onFeatureEnabledOrDisabled Called with the feature and its new state in edit mode.
+ * @param onFeatureClick Called with the id of the feature whose tile is tapped outside edit mode.
+ */
+@Composable
+private fun MainGrid(
+    shouldEdit: Boolean,
+    showDescription: Boolean,
+    enabledFeatures: List<FeatureIds>,
+    onFeatureEnabledOrDisabled: (FeatureIds, Boolean) -> Unit,
+    onFeatureClick: (FeatureIds) -> Unit,
+) {
+    val spacing = TabotaboTheme.dimensions.spacing
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(TILE_COLUMNS),
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.m),
+        verticalArrangement = Arrangement.spacedBy(spacing.m),
+    ) {
+        if (showDescription) {
+            item(key = DESCRIPTION_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "description") {
+                MainDescription(shouldEdit)
+            }
+        }
+        items(Feature.LIST, key = { it.id }, contentType = { "feature_tile" }) { feature ->
+            FeatureTile(
+                feature = feature,
+                shouldEdit = shouldEdit,
+                enabled = enabledFeatures.contains(feature.id),
+                onFeatureEnabledOrDisabled = onFeatureEnabledOrDisabled,
+                onClick = { onFeatureClick(feature.id) },
+                modifier = if (feature == Feature.LIST.first()) {
+                    Modifier.walkthroughTarget(WalkthroughTargets.MAIN_FEATURE_TILE)
+                } else {
+                    Modifier
+                },
+            )
+        }
     }
 }
 
