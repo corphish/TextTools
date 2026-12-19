@@ -114,6 +114,30 @@ fun EmphasisTextScope.FocusedLastWord(text: String) {
     FocusedText(last)
 }
 
+/**
+ * Splits [text] into its first word and everything after it, so the first word can be
+ * emphasised. Text without whitespace is returned whole as the first word.
+ *
+ * @param text Text to split.
+ * @return Pair of (first word, remaining text); the remaining text is empty when there is one word.
+ */
+fun splitForLeadingEmphasis(text: String): Pair<String, String> {
+    val trimmed = text.trim()
+    val index = trimmed.indexOfFirst { it.isWhitespace() }
+    return if (index < 0) trimmed to "" else trimmed.substring(0, index) to trimmed.substring(index + 1).trimStart()
+}
+
+/**
+ * Appends [text] to an emphasis line with its first word focused, e.g. "**Matching** options".
+ *
+ * @param text Text to append; see [splitForLeadingEmphasis] for how it is split.
+ */
+fun EmphasisTextScope.FocusedFirstWord(text: String) {
+    val (first, rest) = splitForLeadingEmphasis(text)
+    FocusedText(first)
+    if (rest.isNotEmpty()) UnfocusedText(rest)
+}
+
 /** Corner radius of [AppTextField]. */
 private val TextFieldCornerRadius = 16.dp
 

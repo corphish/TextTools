@@ -7,6 +7,19 @@ import org.junit.Test
 class TextTest {
 
     @Test
+    fun testSplitForLeadingEmphasis_MultipleWords() {
+        assertEquals("Matching" to "options", splitForLeadingEmphasis("Matching options"))
+        assertEquals("Find" to "and replace", splitForLeadingEmphasis("  Find   and replace "))
+    }
+
+    @Test
+    fun testSplitForLeadingEmphasis_SingleWordOrEmpty() {
+        assertEquals("Settings" to "", splitForLeadingEmphasis("Settings"))
+        assertEquals("文本计数" to "", splitForLeadingEmphasis("文本计数"))
+        assertEquals("" to "", splitForLeadingEmphasis(""))
+    }
+
+    @Test
     fun testSplitForEmphasis_MultipleWords() {
         assertEquals("Find and" to "replace", splitForEmphasis("Find and replace"))
     }
