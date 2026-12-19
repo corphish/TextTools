@@ -34,9 +34,10 @@ class SimulationActivityTest {
 
     @Test
     fun testInputAndButtonsVisibility() {
-        // Label for input
-        composeTestRule.onNodeWithTag("input_label")
+        // Input field, focused on launch
+        composeTestRule.onNodeWithTag("simulation_input")
             .assertIsDisplayed()
+            .assertIsFocused()
 
         // Info button
         composeTestRule.onNodeWithTag("info_button")

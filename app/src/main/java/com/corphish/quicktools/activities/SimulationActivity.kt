@@ -7,17 +7,20 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +35,6 @@ import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.CompactLandscapeLayout
 import com.corphish.quicktools.ui.common.FocusedLastWord
-import com.corphish.quicktools.ui.common.SectionLabel
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
 import com.corphish.quicktools.ui.common.walkthrough.walkthroughTarget
 import com.corphish.quicktools.ui.theme.AppTheme
@@ -44,7 +46,6 @@ import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.surface.TabotaboDialog
 import com.tabotabo.ui.text.Subtitle
-import com.tabotabo.ui.theme.TabotaboTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -140,7 +141,6 @@ fun Simulation(onBack: () -> Unit = {}, onSimulate: (String) -> Unit = {}) {
                 SimulationInputSection(
                     text = inputText,
                     onValueChange = { inputText = it },
-                    showLabel = false,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
@@ -162,39 +162,37 @@ fun Simulation(onBack: () -> Unit = {}, onSimulate: (String) -> Unit = {}) {
 }
 
 /**
- * Labelled card holding the text to simulate with.
+ * Card holding the text to simulate with. The field takes focus and brings up the keyboard as
+ * soon as it enters the composition.
  *
  * @param text Current text.
  * @param onValueChange Called when the user edits the text.
  * @param modifier Modifier for the section.
- * @param showLabel Whether to show the "Input" label above the card.
  */
 @Composable
 fun SimulationInputSection(
     text: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    showLabel: Boolean = true,
 ) {
-    Column(modifier = modifier) {
-        if (showLabel) SectionLabel(
-            text = stringResource(id = R.string.input),
-            modifier = Modifier
-                .padding(bottom = TabotaboTheme.dimensions.spacing.s)
-                .testTag("input_label")
-        )
-        AppTextField(
-            value = text,
-            onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxSize()
-                .walkthroughTarget(WalkthroughTargets.SIMULATION_INPUT),
-            textFieldModifier = Modifier
-                .fillMaxSize()
-                .testTag("simulation_input"),
-            placeholder = stringResource(R.string.input),
-        )
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboardController?.show()
     }
+
+    AppTextField(
+        value = text,
+        onValueChange = onValueChange,
+        modifier = modifier.walkthroughTarget(WalkthroughTargets.SIMULATION_INPUT),
+        textFieldModifier = Modifier
+            .fillMaxSize()
+            .focusRequester(focusRequester)
+            .testTag("simulation_input"),
+        placeholder = stringResource(R.string.input),
+    )
 }
 
 @Preview(showBackground = true)
