@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -66,6 +67,10 @@ fun AppBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = TabotaboTheme.colors.background,
+        shape = RoundedCornerShape(
+            topStart = TabotaboTheme.dimensions.cardCorner,
+            topEnd = TabotaboTheme.dimensions.cardCorner,
+        ),
     ) {
         Column(
             modifier = modifier

@@ -69,8 +69,8 @@ import com.corphish.quicktools.ui.common.wordCountTextStyle
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.viewmodels.TextTransformViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
-import com.tabotabo.ui.button.PrimaryButton
-import com.tabotabo.ui.button.SecondaryButton
+import com.corphish.quicktools.ui.common.PrimaryButton
+import com.corphish.quicktools.ui.common.SecondaryButton
 import com.tabotabo.ui.button.TabotaboButtonDefaults
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.surface.GlowCard

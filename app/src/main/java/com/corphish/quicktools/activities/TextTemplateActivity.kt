@@ -47,7 +47,7 @@ import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.viewmodels.TextTemplateViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.IconAction
-import com.tabotabo.ui.button.PrimaryButton
+import com.corphish.quicktools.ui.common.PrimaryButton
 import com.tabotabo.ui.layout.CardList
 import com.tabotabo.ui.layout.LocalScreenLayoutInfo
 import com.tabotabo.ui.settings.SettingsSection

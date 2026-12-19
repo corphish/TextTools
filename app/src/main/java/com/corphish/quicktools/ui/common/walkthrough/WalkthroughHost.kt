@@ -61,8 +61,8 @@ import com.corphish.quicktools.ui.common.FocusedLastWord
 import com.corphish.quicktools.viewmodels.WalkthroughUiState
 import com.corphish.quicktools.viewmodels.WalkthroughViewModel
 import com.tabotabo.ui.button.IconAction
-import com.tabotabo.ui.button.PrimaryButton
-import com.tabotabo.ui.button.SecondaryButton
+import com.corphish.quicktools.ui.common.PrimaryButton
+import com.corphish.quicktools.ui.common.SecondaryButton
 import com.tabotabo.ui.surface.GlowCard
 import com.tabotabo.ui.text.EmphasisText
 import com.tabotabo.ui.text.Subtitle

@@ -31,8 +31,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.corphish.quicktools.R
 import com.tabotabo.ui.button.IconAction
-import com.tabotabo.ui.button.PrimaryButton
-import com.tabotabo.ui.button.SecondaryButton
 import com.tabotabo.ui.surface.glowOutline
 import com.tabotabo.ui.text.EmphasisText
 import com.tabotabo.ui.theme.TabotaboTheme

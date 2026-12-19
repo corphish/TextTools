@@ -50,8 +50,8 @@ import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.LocalHueState
 import com.corphish.quicktools.viewmodels.SettingsViewModel
-import com.tabotabo.ui.button.PrimaryButton
-import com.tabotabo.ui.button.SecondaryButton
+import com.corphish.quicktools.ui.common.PrimaryButton
+import com.corphish.quicktools.ui.common.SecondaryButton
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.motion.PopInContent
 import com.tabotabo.ui.settings.AppearanceSetting

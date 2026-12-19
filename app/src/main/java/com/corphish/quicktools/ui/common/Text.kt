@@ -138,9 +138,6 @@ fun EmphasisTextScope.FocusedFirstWord(text: String) {
     if (rest.isNotEmpty()) UnfocusedText(rest)
 }
 
-/** Corner radius of [AppTextField]. */
-private val TextFieldCornerRadius = 16.dp
-
 /** Shadow elevation of [AppTextField]. */
 private val TextFieldElevation = 1.dp
 
@@ -231,7 +228,7 @@ fun AppTextField(
         errorSupportingTextColor = error,
     )
 
-    val shape = RoundedCornerShape(TextFieldCornerRadius)
+    val shape = RoundedCornerShape(TabotaboTheme.dimensions.cardCorner)
 
     TextField(
         value = value,

@@ -13,3 +13,4 @@
   - Note: this could be a breaking change. Before, some tools treated text from such apps as read-only and only offered copy, and which one depended on how the tools were opened. Now Apply is offered, and Evaluate applies at once if you chose Replace or Append. If an app does not accept the result, nothing will change.
 - Input text fields now have a new look.
 - Simulation activity is now cleaner and gets you started faster by automatically launching the keyboard.
+- Rounded corners are now consistent across the app: cards, dialogs, buttons, text fields and bottom sheets all use the same 16dp corner radius.
