@@ -340,6 +340,10 @@
     <string name="walkthrough_find_replace_replace_body">Type the replacement, then replace the current match or all matches at once.</string>
     <string name="walkthrough_find_replace_preview_title">Preview first</string>
     <string name="walkthrough_find_replace_preview_body">Press and hold a replace button to see the result in your text. Let go to go back. Nothing changes until you tap.</string>
+    <string name="walkthrough_find_replace_regex_find_title">Write a pattern</string>
+    <string name="walkthrough_find_replace_regex_find_body">With regex on, what you type is a pattern. For example, [0-9]+ finds any number and [a-z]+ any lowercase word. A mistake in the pattern is shown right under the field.</string>
+    <string name="walkthrough_find_replace_regex_replace_title">Reuse the groups</string>
+    <string name="walkthrough_find_replace_regex_replace_body">Put brackets around a part of the pattern to capture it, then reuse it as $1, $2 and so on. Finding ([a-z]+)@([a-z]+) and replacing with $2 at $1 swaps the two words around.</string>
     <string name="walkthrough_find_replace_tools_title">Fine-tune</string>
     <string name="walkthrough_find_replace_tools_body">Change how matches are found, undo or redo changes, or reset to the original text.</string>
     <string name="walkthrough_find_replace_next_title">Use the result</string>

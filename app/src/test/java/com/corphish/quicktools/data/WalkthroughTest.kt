@@ -33,6 +33,18 @@ class WalkthroughTest {
     }
 
     @Test
+    fun testFindReplaceRegexWalkthrough_IsSeparateFromTheMainTour() {
+        val regex = Walkthroughs.FIND_REPLACE_REGEX
+        assertTrue(Walkthroughs.ALL.contains(regex))
+        assertEquals(
+            setOf(WalkthroughTargets.FIND_REPLACE_REGEX_FIND, WalkthroughTargets.FIND_REPLACE_REGEX_REPLACE),
+            regex.targetIds
+        )
+        // None of its targets may be needed by the main tour, or it would start together with it
+        assertTrue(regex.targetIds.intersect(Walkthroughs.FIND_REPLACE.targetIds).isEmpty())
+    }
+
+    @Test
     fun testAppWalkthroughs_HaveUniqueKeys() {
         val keys = Walkthroughs.ALL.map { it.key }
         assertEquals(keys.size, keys.toSet().size)

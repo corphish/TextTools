@@ -58,6 +58,15 @@ object WalkthroughTargets {
     /** Find row on the find and replace screen. */
     const val FIND_REPLACE_FIND = "find_replace_find"
 
+    /**
+     * Find row on the find and replace screen, only while regex is on and its options sheet is
+     * closed, as targets cannot be in the sheet's window. Starts the regex tour.
+     */
+    const val FIND_REPLACE_REGEX_FIND = "find_replace_regex_find"
+
+    /** Replace row on the find and replace screen, only while [FIND_REPLACE_REGEX_FIND] is. */
+    const val FIND_REPLACE_REGEX_REPLACE = "find_replace_regex_replace"
+
     /** Replace and replace all buttons on the find and replace screen. */
     const val FIND_REPLACE_REPLACE_BUTTONS = "find_replace_replace_buttons"
 
@@ -157,6 +166,18 @@ object Walkthroughs {
         ),
     )
 
+    /**
+     * Tour of regex on the find and replace screen: writing a pattern and reusing its capture
+     * groups in the replacement. It starts the first time regex is turned on.
+     */
+    val FIND_REPLACE_REGEX = Walkthrough(
+        key = "find_replace_regex",
+        steps = listOf(
+            WalkthroughStep(WalkthroughTargets.FIND_REPLACE_REGEX_FIND, R.string.walkthrough_find_replace_regex_find_title, R.string.walkthrough_find_replace_regex_find_body),
+            WalkthroughStep(WalkthroughTargets.FIND_REPLACE_REGEX_REPLACE, R.string.walkthrough_find_replace_regex_replace_title, R.string.walkthrough_find_replace_regex_replace_body),
+        ),
+    )
+
     /** Text template screen, managing templates without any yet: how to create one. */
     val TEMPLATE_CREATE = Walkthrough(
         key = "template_create",
@@ -206,6 +227,7 @@ object Walkthroughs {
     /** Every walkthrough of the app; keys must be unique. */
     val ALL = listOf(
         MAIN, SIMULATION, TRANSFORM, TEXT_ANALYSIS, NUMBER_ANALYSIS, FIND_REPLACE,
+        FIND_REPLACE_REGEX,
         TEMPLATE_CREATE, TEMPLATE_EDIT, TEMPLATE_MANAGE, TEMPLATE_APPLY, TEXT_ACTIONS,
     )
 }

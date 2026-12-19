@@ -78,7 +78,7 @@ class FindAndReplaceActivity : ComponentActivity() {
 
             setContent {
                 AppTheme {
-                    WalkthroughHost(walkthroughs = listOf(Walkthroughs.FIND_REPLACE)) {
+                    WalkthroughHost(walkthroughs = listOf(Walkthroughs.FIND_REPLACE, Walkthroughs.FIND_REPLACE_REGEX)) {
                         FindAndReplace(
                             viewModel = viewModel,
                             onBack = { finish() },
@@ -134,6 +134,8 @@ fun FindAndReplace(
     val redoState by viewModel.redoState.collectAsState()
     val previewText by viewModel.previewText.collectAsState()
     var showMatchingOptions by rememberSaveable { mutableStateOf(false) }
+    // The regex tour waits for the options sheet to close, as it is a separate window
+    val regexTourReady = useRegex && !showMatchingOptions
 
     val visualTransformation = remember(findRanges, counterIndex, colors) {
         HighlightVisualTransformation(
@@ -152,7 +154,9 @@ fun FindAndReplace(
             Column(verticalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.s)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_FIND),
+                    modifier = Modifier
+                        .walkthroughTarget(WalkthroughTargets.FIND_REPLACE_FIND)
+                        .then(if (regexTourReady) Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REGEX_FIND) else Modifier),
                 ) {
                     AppTextField(
                         value = findText,
@@ -176,7 +180,9 @@ fun FindAndReplace(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REPLACE),
+                    modifier = Modifier
+                        .walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REPLACE)
+                        .then(if (regexTourReady) Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_REGEX_REPLACE) else Modifier),
                 ) {
                     AppTextField(
                         value = replaceText,
