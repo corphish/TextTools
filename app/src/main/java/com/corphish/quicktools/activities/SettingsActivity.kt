@@ -352,6 +352,7 @@ fun <T> ChoiceSetting(
                 Box(
                     modifier = Modifier
                         .matchParentSize()
+                        .testTag("${testTagPrefix}_value")
                         .clickable(role = Role.Button) { showSheet = true }
                         .padding(horizontal = TabotaboTheme.dimensions.spacing.l),
                     contentAlignment = Alignment.CenterStart,
@@ -364,9 +365,7 @@ fun <T> ChoiceSetting(
                         color = TabotaboTheme.colors.primary,
                         textAlign = TextAlign.Start,
                         maxLines = 1,
-                        modifier = Modifier
-                            .basicMarquee(iterations = Int.MAX_VALUE)
-                            .testTag("${testTagPrefix}_value"),
+                        modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                     )
                 }
             }
