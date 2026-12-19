@@ -1,0 +1,6 @@
+- Find & Replace revamp: regex with capture groups, whole word, replace with nothing, hold to preview, saved filters, recent replacements.
+- Tidier Settings: edit Appearance, Context menu options and Result handling from a sheet.
+- Consistent 16dp rounded corners and a new look for input fields.
+- Simulation opens with the keyboard ready.
+- Text from other apps is handled the same way in every tool.
+- Library updates.

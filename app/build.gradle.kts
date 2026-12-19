@@ -17,8 +17,8 @@ android {
         applicationId = "com.corphish.quicktools"
         minSdk = 29
         targetSdk = 37
-        versionCode = 38
-        versionName = "3.0.0"
+        versionCode = 39
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "com.corphish.quicktools.HiltTestRunner"
     }

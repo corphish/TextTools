@@ -15,3 +15,4 @@
 - Simulation activity is now cleaner and gets you started faster by automatically launching the keyboard.
 - Rounded corners are now consistent across the app: cards, dialogs, buttons, text fields and bottom sheets all use the same 16dp corner radius.
 - Settings are tidier: Appearance, Context menu options and Result handling now show the current value with an edit button that opens the choices in a sheet, and Appearance has a shuffle colors button next to it.
+- Library updates.

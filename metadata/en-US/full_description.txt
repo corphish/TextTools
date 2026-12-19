@@ -6,7 +6,7 @@ Current Features
 3. Transform text - Transform the selected text inline. Supported transformations include changing the case, wrapping it with text etc.
 4. Text analysis - Get detailed analysis about character count, word count, letter count and more for the selected text.
 5. Save text to a file - Lets you save the selected text into a file so that it can be accessed later.
-6. Find & Replace - Quickly find certain text and replace them with text of your choice within the selected text.
+6. Find & Replace - Quickly find certain text and replace them with text of your choice within the selected text. Supports whole word matching, regular expressions with capture groups, and saved filters you can reuse.
 7. Number Analysis -Analyze numbers, convert them to different bases, find factors, prime information, and more.
 8. Text Templates - Create and apply custom text templates with your selected text as a parameter.
 9. Actions - Process the text directly with supported system functions.
