@@ -9,17 +9,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -30,23 +33,35 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.data.Constants
 import com.corphish.quicktools.repository.AppMode
+import com.corphish.quicktools.ui.common.AppBottomSheet
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.ButtonIcon
+import com.corphish.quicktools.ui.common.ChoiceButtonGroup
+import com.corphish.quicktools.ui.common.FocusedFirstWord
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.LocalHueState
 import com.corphish.quicktools.viewmodels.SettingsViewModel
@@ -54,11 +69,7 @@ import com.corphish.quicktools.ui.common.PrimaryButton
 import com.corphish.quicktools.ui.common.SecondaryButton
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.motion.PopInContent
-import com.tabotabo.ui.settings.AppearanceSetting
 import com.tabotabo.ui.settings.SettingsSection
-import com.tabotabo.ui.settings.ShuffleColorsButton
-import com.tabotabo.ui.surface.SelectablePill
-import com.tabotabo.ui.surface.SelectablePillRow
 import com.tabotabo.ui.text.Fact
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
@@ -67,6 +78,12 @@ import dagger.hilt.android.AndroidEntryPoint
 
 /** Minimum content width at which settings groups are laid out in two columns. */
 private val TwoColumnMinWidth = 600.dp
+
+/** Text size of the current value of a [ChoiceSetting]. */
+private val ChoiceValueTextSize = 16.sp
+
+/** Padding of the icon-only buttons of a [ChoiceSetting], which makes them roughly square. */
+private val ChoiceIconButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
 
 /** Size of the icon next to a settings group label. */
 private val GroupIconSize = 16.dp
@@ -202,7 +219,7 @@ fun SettingsGroup(
 }
 
 /**
- * App-wide settings: appearance, color shuffle, how context menu options appear and showing
+ * App-wide settings: appearance with color shuffle, how context menu options appear and showing
  * the walkthrough tips again.
  *
  * @param settingsViewModel Source and sink of the settings.
@@ -223,33 +240,26 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
     )
 
     SettingsGroup(title = R.string.app, icon = R.drawable.ic_settings) {
-        Column(verticalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.m)) {
-            AppearanceSetting(
-                options = Appearance.entries,
-                selected = appearance,
-                onSelect = settingsViewModel::updateAppearance,
-                label = { appearanceLabels.getValue(it) },
-                title = stringResource(R.string.appearance),
-                description = stringResource(R.string.appearance_desc),
-            )
-            ShuffleColorsButton(
-                hueState = LocalHueState.current,
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.shuffle_colors),
-            )
-        }
+        ChoiceSetting(
+            title = stringResource(R.string.appearance),
+            description = stringResource(R.string.appearance_desc),
+            options = Appearance.entries,
+            selected = appearance,
+            onSelect = settingsViewModel::updateAppearance,
+            label = { appearanceLabels.getValue(it) },
+            testTagPrefix = "appearance",
+            onShuffle = LocalHueState.current::shuffle,
+        )
 
-        SettingsSection(
+        ChoiceSetting(
             title = stringResource(R.string.mode_select_title),
             description = stringResource(R.string.mode_select_desc),
-        ) {
-            SelectablePillRow(
-                options = modeLabels.keys.toList(),
-                selected = appMode,
-                onSelect = settingsViewModel::updateAppMode,
-                label = { modeLabels.getValue(it) },
-            )
-        }
+            options = modeLabels.keys.toList(),
+            selected = appMode,
+            onSelect = settingsViewModel::updateAppMode,
+            label = { modeLabels.getValue(it) },
+            testTagPrefix = "mode",
+        )
 
         SettingsSection(
             title = stringResource(R.string.walkthrough_reset_title),
@@ -295,6 +305,112 @@ fun TextSettings(settingsViewModel: SettingsViewModel) {
             singleLine = true,
             supportingText = if (showCountryCodeError) stringResource(id = R.string.invalid_country_code) else null,
         )
+    }
+}
+
+/**
+ * A setting with one value out of a few: the current value as medium-weight primary text in a
+ * read-only field (it scrolls as a marquee when long, and tapping it opens the options like the
+ * edit button does), an outlined edit icon button that opens the options in a bottom sheet, and
+ * optionally an outlined shuffle icon button. Picking an option applies it at once and keeps the
+ * sheet open, so the setting behind it previews the choice.
+ *
+ * @param title Title of the setting; also the title of the options sheet.
+ * @param description Muted explanation under the title.
+ * @param options Values to choose from.
+ * @param selected Current value.
+ * @param onSelect Called with the value the user picks.
+ * @param label Label of a value.
+ * @param testTagPrefix Prefix of the test tags: `<prefix>_value`, `<prefix>_edit_button`,
+ * `<prefix>_shuffle_button`, `<prefix>_sheet` and `<prefix>_option_<index>`.
+ * @param onShuffle Called when the shuffle button is tapped; the button is hidden when null.
+ */
+@Composable
+fun <T> ChoiceSetting(
+    title: String,
+    description: String,
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    testTagPrefix: String,
+    onShuffle: (() -> Unit)? = null,
+) {
+    var showSheet by rememberSaveable { mutableStateOf(false) }
+
+    SettingsSection(title = title, description = description) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Read-only field as the backdrop; the value is drawn over it and a tap anywhere opens the sheet
+            Box(modifier = Modifier.weight(1f).padding(end = TabotaboTheme.dimensions.spacing.s)) {
+                AppTextField(
+                    value = "",
+                    onValueChange = {},
+                    readOnly = true,
+                    singleLine = true,
+                    textFieldModifier = Modifier.focusProperties { canFocus = false },
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clickable(role = Role.Button) { showSheet = true }
+                        .padding(horizontal = TabotaboTheme.dimensions.spacing.l),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        text = label(selected),
+                        style = TabotaboTheme.typography.titleLarge,
+                        fontSize = ChoiceValueTextSize,
+                        fontWeight = FontWeight.Medium,
+                        color = TabotaboTheme.colors.primary,
+                        textAlign = TextAlign.Start,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .basicMarquee(iterations = Int.MAX_VALUE)
+                            .testTag("${testTagPrefix}_value"),
+                    )
+                }
+            }
+            val editDescription = stringResource(R.string.edit)
+            SecondaryButton(
+                onClick = { showSheet = true },
+                modifier = Modifier
+                    .semantics { contentDescription = editDescription }
+                    .testTag("${testTagPrefix}_edit_button"),
+                contentPadding = ChoiceIconButtonPadding,
+            ) {
+                ButtonIcon(R.drawable.ic_edit)
+            }
+            if (onShuffle != null) {
+                val shuffleDescription = stringResource(R.string.shuffle_colors)
+                SecondaryButton(
+                    onClick = onShuffle,
+                    modifier = Modifier
+                        .padding(start = TabotaboTheme.dimensions.spacing.s)
+                        .semantics { contentDescription = shuffleDescription }
+                        .testTag("${testTagPrefix}_shuffle_button"),
+                    contentPadding = ChoiceIconButtonPadding,
+                ) {
+                    ButtonIcon(R.drawable.ic_shuffle)
+                }
+            }
+        }
+    }
+
+    if (showSheet) {
+        AppBottomSheet(
+            title = { FocusedFirstWord(title) },
+            onDismiss = { showSheet = false },
+            modifier = Modifier.testTag("${testTagPrefix}_sheet"),
+        ) {
+            // Applied right away, so the setting behind the sheet previews it; the sheet stays open
+            ChoiceButtonGroup(
+                options = options,
+                selected = selected,
+                onSelect = onSelect,
+                label = label,
+                testTag = { "${testTagPrefix}_option_${options.indexOf(it)}" },
+            )
+        }
     }
 }
 
@@ -370,24 +486,15 @@ fun EvaluateSettings(settingsViewModel: SettingsViewModel) {
             )
         }
 
-        SettingsSection(
+        ChoiceSetting(
             title = stringResource(id = R.string.eval_result_handling),
             description = stringResource(id = R.string.eval_result_desc),
-        ) {
-            Column(
-                modifier = Modifier.selectableGroup(),
-                verticalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.s),
-            ) {
-                options.forEachIndexed { index, option ->
-                    SelectablePill(
-                        text = option,
-                        selected = index == selectedMode,
-                        onClick = { settingsViewModel.updateEvaluateResultMode(index) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        }
+            options = options.indices.toList(),
+            selected = selectedMode,
+            onSelect = settingsViewModel::updateEvaluateResultMode,
+            label = { options[it] },
+            testTagPrefix = "result_handling",
+        )
     }
 }
 

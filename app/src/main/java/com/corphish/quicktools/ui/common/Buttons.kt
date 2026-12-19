@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -212,17 +213,66 @@ fun CheckButton(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    OptionButton(
+        text = text,
+        active = checked,
+        modifier = modifier,
+        behavior = Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+    )
+}
+
+/**
+ * One option of a single choice, drawn like a [CheckButton]: the selected option has a primary
+ * outline and text and a tick at its end.
+ *
+ * @param text Label of the option.
+ * @param selected Whether the option is the chosen one.
+ * @param onClick Called when tapped.
+ * @param modifier Modifier for the button.
+ */
+@Composable
+fun ChoiceButton(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OptionButton(
+        text = text,
+        active = selected,
+        modifier = modifier,
+        behavior = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+    )
+}
+
+/**
+ * Shared look of [CheckButton] and [ChoiceButton]: a full-width outlined rounded row with a bold
+ * left-aligned label and a tick at its end, shown only while [active].
+ *
+ * @param text Label of the option.
+ * @param active Whether the option is on / chosen.
+ * @param modifier Modifier for the button.
+ * @param behavior Click and semantics behaviour (toggleable or selectable), applied inside the
+ * button's clip and outline.
+ */
+@Composable
+private fun OptionButton(
+    text: String,
+    active: Boolean,
+    modifier: Modifier,
+    behavior: Modifier,
+) {
     val colors = TabotaboTheme.colors
     val shape = RoundedCornerShape(TabotaboTheme.dimensions.cardCorner)
-    val contentColor by animateColorAsState(if (checked) colors.primary else colors.accent, label = "checkButtonContent")
-    val borderColor by animateColorAsState(if (checked) colors.primary else colors.outlineStrong, label = "checkButtonBorder")
+    val contentColor by animateColorAsState(if (active) colors.primary else colors.accent, label = "optionButtonContent")
+    val borderColor by animateColorAsState(if (active) colors.primary else colors.outlineStrong, label = "optionButtonBorder")
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = CheckButtonMinHeight)
             .clip(shape)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .then(behavior)
             .border(CheckButtonBorderWidth, borderColor, shape)
             .padding(horizontal = TabotaboTheme.dimensions.spacing.l),
         verticalAlignment = Alignment.CenterVertically,
@@ -242,7 +292,7 @@ fun CheckButton(
             contentDescription = null,
             modifier = Modifier
                 .size(ButtonIconSize)
-                .alpha(if (checked) 1f else 0f),
+                .alpha(if (active) 1f else 0f),
             tint = contentColor,
         )
     }

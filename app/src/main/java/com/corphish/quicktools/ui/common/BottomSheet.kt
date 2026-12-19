@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -134,6 +135,43 @@ fun CheckButtonGroup(
                 checked = option.checked,
                 onCheckedChange = option.onCheckedChange,
                 modifier = if (option.testTag != null) Modifier.testTag(option.testTag) else Modifier,
+            )
+        }
+    }
+}
+
+/**
+ * A column of [ChoiceButton]s of which exactly one is selected, with radio-group semantics.
+ *
+ * @param options Values to choose from, in order.
+ * @param selected Currently selected value.
+ * @param onSelect Called with the value the user taps.
+ * @param label Label of a value.
+ * @param modifier Modifier for the column.
+ * @param testTag Optional test tag of a value's button.
+ */
+@Composable
+fun <T> ChoiceButtonGroup(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: (T) -> String,
+    modifier: Modifier = Modifier,
+    testTag: (T) -> String? = { null },
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.m),
+    ) {
+        options.forEach { option ->
+            val tag = testTag(option)
+            ChoiceButton(
+                text = label(option),
+                selected = option == selected,
+                onClick = { onSelect(option) },
+                modifier = if (tag != null) Modifier.testTag(tag) else Modifier,
             )
         }
     }

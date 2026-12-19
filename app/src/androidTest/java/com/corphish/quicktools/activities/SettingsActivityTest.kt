@@ -41,14 +41,15 @@ class SettingsActivityTest {
         composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.mode_select_title))
             .assertIsDisplayed()
 
-        // Context menu mode is picked with pills; selecting one marks it as selected
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.mode_multi_title))
+        // Context menu mode is edited in a sheet; picking an option shows it as the current value
+        composeTestRule.onNodeWithTag("mode_edit_button")
             .performScrollTo()
             .performClick()
-            .assertIsSelected()
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.mode_single_title))
+        composeTestRule.onNodeWithTag("mode_option_1")
             .performClick()
-            .assertIsSelected()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("mode_value")
+            .assertTextEquals(composeTestRule.activity.getString(R.string.mode_multi_title))
     }
 
     @Test
@@ -57,15 +58,35 @@ class SettingsActivityTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.appearance_dark))
+        // Edit opens the options sheet; picking dark shows it as the current value
+        composeTestRule.onNodeWithTag("appearance_edit_button")
             .performClick()
-            .assertIsSelected()
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.appearance_system))
+        composeTestRule.onNodeWithTag("appearance_sheet")
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("appearance_option_2")
             .performClick()
-            .assertIsSelected()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("appearance_value")
+            .assertTextEquals(composeTestRule.activity.getString(R.string.appearance_dark))
 
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.shuffle_colors))
+        composeTestRule.onNodeWithTag("appearance_shuffle_button")
             .assertHasClickAction()
+    }
+
+    @Test
+    fun testResultHandlingSetting() {
+        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.eval_result_handling))
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("result_handling_edit_button")
+            .performScrollTo()
+            .performClick()
+        composeTestRule.onNodeWithTag("result_handling_option_1")
+            .performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("result_handling_value")
+            .assertTextEquals(composeTestRule.activity.getString(R.string.eval_mode_result))
     }
 
     @Test

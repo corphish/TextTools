@@ -166,6 +166,7 @@ private const val FIELD_DISABLED_ALPHA = 0.4f
  * @param singleLine Whether the field is limited to one line.
  * @param highlighted Whether the fill is intensified, e.g. to signal matches.
  * @param enabled Whether the field accepts input.
+ * @param readOnly Whether the field shows its text without letting the user edit it.
  * @param isError Whether the field shows its error state.
  * @param supportingText Optional text under the field, e.g. an error message.
  * @param suffix Optional trailing content inside the field.
@@ -184,6 +185,7 @@ fun AppTextField(
     singleLine: Boolean = false,
     highlighted: Boolean = false,
     enabled: Boolean = true,
+    readOnly: Boolean = false,
     isError: Boolean = false,
     supportingText: String? = null,
     suffix: (@Composable () -> Unit)? = null,
@@ -241,6 +243,7 @@ fun AppTextField(
             .shadow(if (enabled) TextFieldElevation else 0.dp, shape)
             .background(TabotaboTheme.colors.background, shape),
         enabled = enabled,
+        readOnly = readOnly,
         isError = isError,
         label = label?.let { { Text(it) } },
         placeholder = placeholder?.let { { Text(it) } },
