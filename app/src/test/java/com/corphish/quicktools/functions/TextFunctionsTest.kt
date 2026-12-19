@@ -266,7 +266,7 @@ class TextFunctionsTest {
     fun testFindOccurrences_WholeWord() {
         val options = FindOptions(wholeWord = true)
         val res = textFunctions.findOccurrences("and sand andy, (and) and_x and", "and", options)
-        assertEquals(listOf(TextRange(0, 3), TextRange(15, 18), TextRange(27, 30)), res)
+        assertEquals(listOf(TextRange(0, 3), TextRange(16, 19), TextRange(27, 30)), res)
     }
 
     @Test
