@@ -93,7 +93,7 @@
     <string name="replace">Replace</string>
     <string name="find">Find</string>
     <string name="ignore_case">Ignore case</string>
-    <string name="no_matches">No matches</string>
+    <string name="matching_options">Matching Options</string>
     <string name="whole_word">Whole word</string>
     <string name="use_regex">Regex</string>
     <string name="undo">Undo</string>
@@ -339,7 +339,7 @@
     <string name="walkthrough_find_replace_replace_title">Replace them</string>
     <string name="walkthrough_find_replace_replace_body">Type the replacement, then replace the current match or all matches at once.</string>
     <string name="walkthrough_find_replace_tools_title">Fine-tune</string>
-    <string name="walkthrough_find_replace_tools_body">Ignore letter case, undo or redo changes, or reset to the original text.</string>
+    <string name="walkthrough_find_replace_tools_body">Change how matches are found, undo or redo changes, or reset to the original text.</string>
     <string name="walkthrough_find_replace_next_title">Use the result</string>
     <string name="walkthrough_find_replace_next_body">Continue with the edited text to choose what to do with it.</string>
     <string name="walkthrough_template_create_title">Create a template</string>

@@ -8,8 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,9 +37,14 @@ import com.corphish.quicktools.R
 import com.corphish.quicktools.data.Constants
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
+import com.corphish.quicktools.ui.common.AppBottomSheet
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
 import com.corphish.quicktools.ui.common.ButtonIcon
+import com.corphish.quicktools.ui.common.CheckButtonGroup
+import com.corphish.quicktools.ui.common.CheckOption
+import com.corphish.quicktools.ui.common.FocusedFirstWord
+import com.corphish.quicktools.ui.common.PillIconButton
 import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.walkthrough.WalkthroughHost
 import com.corphish.quicktools.ui.common.walkthrough.walkthroughTarget
@@ -46,7 +53,6 @@ import com.corphish.quicktools.viewmodels.TextReplacementViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.IconAction
 import com.tabotabo.ui.button.PrimaryButton
-import com.tabotabo.ui.surface.SelectablePill
 import com.tabotabo.ui.theme.TabotaboTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -125,6 +131,7 @@ fun FindAndReplace(
     val patternValidation by viewModel.patternValidation.collectAsState()
     val undoState by viewModel.undoState.collectAsState()
     val redoState by viewModel.redoState.collectAsState()
+    var showMatchingOptions by rememberSaveable { mutableStateOf(false) }
 
     val visualTransformation = remember(findRanges, counterIndex, colors) {
         HighlightVisualTransformation(
@@ -158,13 +165,7 @@ fun FindAndReplace(
                         suffix = {
                             // An invalid pattern is explained below the field instead
                             if (findText.isNotEmpty() && patternValidation.findError == null) {
-                                Text(
-                                    text = if (counterTotal > 0) {
-                                        "(${minOf(counterTotal, counterIndex + 1)}/$counterTotal)"
-                                    } else {
-                                        stringResource(R.string.no_matches)
-                                    }
-                                )
+                                Text(text = "(${minOf(counterTotal, counterIndex + 1)}/$counterTotal)")
                             }
                         }
                     )
@@ -190,9 +191,8 @@ fun FindAndReplace(
 
                 ActionButtons(
                     viewModel = viewModel,
-                    ignoreCase = ignoreCase,
-                    wholeWord = wholeWord,
-                    useRegex = useRegex,
+                    matchingOptionsActive = ignoreCase || wholeWord || useRegex,
+                    onMatchingOptionsClick = { showMatchingOptions = true },
                     undoState = undoState,
                     redoState = redoState,
                     modifier = Modifier.walkthroughTarget(WalkthroughTargets.FIND_REPLACE_TOOLS),
@@ -221,6 +221,56 @@ fun FindAndReplace(
                 .testTag("main_input"),
             label = stringResource(id = R.string.input),
             visualTransformation = visualTransformation
+        )
+    }
+
+    if (showMatchingOptions) {
+        MatchingOptionsSheet(
+            ignoreCase = ignoreCase,
+            wholeWord = wholeWord,
+            useRegex = useRegex,
+            onIgnoreCaseChange = viewModel::setIgnoreCase,
+            onWholeWordChange = viewModel::setWholeWord,
+            onUseRegexChange = viewModel::setUseRegex,
+            onDismiss = { showMatchingOptions = false },
+        )
+    }
+}
+
+/**
+ * Bottom sheet with the options that control how the find text is matched.
+ *
+ * @param ignoreCase Whether matching ignores case.
+ * @param wholeWord Whether matches must be whole words.
+ * @param useRegex Whether the find text is a regular expression.
+ * @param onIgnoreCaseChange Called with the new ignore case state.
+ * @param onWholeWordChange Called with the new whole word state.
+ * @param onUseRegexChange Called with the new regex state.
+ * @param onDismiss Called when the sheet is dismissed.
+ */
+@Composable
+fun MatchingOptionsSheet(
+    ignoreCase: Boolean,
+    wholeWord: Boolean,
+    useRegex: Boolean,
+    onIgnoreCaseChange: (Boolean) -> Unit,
+    onWholeWordChange: (Boolean) -> Unit,
+    onUseRegexChange: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val title = stringResource(R.string.matching_options)
+
+    AppBottomSheet(
+        title = { FocusedFirstWord(title) },
+        onDismiss = onDismiss,
+        modifier = Modifier.testTag("matching_options_sheet"),
+    ) {
+        CheckButtonGroup(
+            options = listOf(
+                CheckOption(stringResource(R.string.ignore_case), ignoreCase, onIgnoreCaseChange, "ignore_case_button"),
+                CheckOption(stringResource(R.string.whole_word), wholeWord, onWholeWordChange, "whole_word_button"),
+                CheckOption(stringResource(R.string.use_regex), useRegex, onUseRegexChange, "regex_button"),
+            )
         )
     }
 }
@@ -292,79 +342,72 @@ fun ReplaceButtons(
 }
 
 /**
- * Editing tools: matching option toggles, undo, redo and reset.
+ * Editing tools: matching options, undo, redo and reset, in a 3:2:2:2 split of the row's width.
  *
  * @param viewModel Applies the actions.
- * @param ignoreCase Whether matching ignores case.
- * @param wholeWord Whether matches must be whole words.
- * @param useRegex Whether the find text is a regular expression.
+ * @param matchingOptionsActive Whether any matching option is on, which tints the options button.
+ * @param onMatchingOptionsClick Called when the options button is tapped.
  * @param undoState Whether undo is available.
  * @param redoState Whether redo is available.
  * @param modifier Modifier for the row.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ActionButtons(
     viewModel: TextReplacementViewModel,
-    ignoreCase: Boolean,
-    wholeWord: Boolean,
-    useRegex: Boolean,
+    matchingOptionsActive: Boolean,
+    onMatchingOptionsClick: () -> Unit,
     undoState: Boolean,
     redoState: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.xs),
         modifier = modifier.fillMaxWidth()
     ) {
-        FlowRow(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.xs),
-        ) {
-            SelectablePill(
-                text = stringResource(R.string.ignore_case),
-                selected = ignoreCase,
-                onClick = { viewModel.setIgnoreCase(!ignoreCase) },
-                modifier = Modifier.testTag("ignore_case_button")
-            )
-            SelectablePill(
-                text = stringResource(R.string.whole_word),
-                selected = wholeWord,
-                onClick = { viewModel.setWholeWord(!wholeWord) },
-                modifier = Modifier.testTag("whole_word_button")
-            )
-            SelectablePill(
-                text = stringResource(R.string.use_regex),
-                selected = useRegex,
-                onClick = { viewModel.setUseRegex(!useRegex) },
-                modifier = Modifier.testTag("regex_button")
-            )
-        }
-        IconAction(
-            onClick = { viewModel.undo() },
+        PillIconButton(
+            icon = R.drawable.ic_tune,
+            contentDescription = stringResource(R.string.matching_options),
+            onClick = onMatchingOptionsClick,
+            active = matchingOptionsActive,
+            modifier = Modifier
+                .weight(MATCHING_OPTIONS_WEIGHT)
+                .testTag("matching_options_button"),
+        )
+        PillIconButton(
+            icon = R.drawable.ic_undo,
             contentDescription = stringResource(R.string.undo),
+            onClick = { viewModel.undo() },
             enabled = undoState,
-            modifier = Modifier.testTag("undo_button")
-        ) {
-            ButtonIcon(R.drawable.ic_undo)
-        }
-        IconAction(
-            onClick = { viewModel.redo() },
+            modifier = Modifier
+                .weight(HISTORY_BUTTON_WEIGHT)
+                .testTag("undo_button"),
+        )
+        PillIconButton(
+            icon = R.drawable.ic_redo,
             contentDescription = stringResource(R.string.redo),
+            onClick = { viewModel.redo() },
             enabled = redoState,
-            modifier = Modifier.testTag("redo_button")
-        ) {
-            ButtonIcon(R.drawable.ic_redo)
-        }
-        IconAction(
-            onClick = { viewModel.reset() },
+            modifier = Modifier
+                .weight(HISTORY_BUTTON_WEIGHT)
+                .testTag("redo_button"),
+        )
+        PillIconButton(
+            icon = R.drawable.ic_reset,
             contentDescription = stringResource(R.string.reset),
-            modifier = Modifier.testTag("reset_button")
-        ) {
-            ButtonIcon(R.drawable.ic_reset)
-        }
+            onClick = { viewModel.reset() },
+            modifier = Modifier
+                .weight(HISTORY_BUTTON_WEIGHT)
+                .testTag("reset_button"),
+        )
     }
 }
+
+/** Share of the tools row taken by the matching options button. */
+private const val MATCHING_OPTIONS_WEIGHT = 3f
+
+/** Share of the tools row taken by each of the undo, redo and reset buttons. */
+private const val HISTORY_BUTTON_WEIGHT = 2f
 
 /** Background alpha of matches other than the selected one. */
 private const val MATCH_HIGHLIGHT_ALPHA = 0.25f

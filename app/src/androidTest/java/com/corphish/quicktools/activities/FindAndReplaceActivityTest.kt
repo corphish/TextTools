@@ -70,8 +70,16 @@ class FindAndReplaceActivityTest {
                 
             // Check counter (there are two "the"s if case insensitive, one "the" and one "The" if case sensitive)
             // Let's toggle ignore case to be sure
+            composeTestRule.onNodeWithTag("matching_options_button")
+                .performClick()
             composeTestRule.onNodeWithTag("ignore_case_button")
                 .performClick()
+
+            // Close the sheet again, as its scrim would block the screen behind it
+            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                composeTestRule.onAllNodesWithTag("matching_options_sheet").fetchSemanticsNodes().isEmpty()
+            }
                 
             // Now find "the" should find "The" and "the"
             composeTestRule.onNodeWithText("(1/2)")
@@ -152,7 +160,7 @@ class FindAndReplaceActivityTest {
     }
 
     @Test
-    fun testNoMatchesIsShownInline() {
+    fun testNoMatchesShowsZeroCounter() {
         val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
             putExtra(Intent.EXTRA_PROCESS_TEXT, "hello")
         }
@@ -161,7 +169,37 @@ class FindAndReplaceActivityTest {
             composeTestRule.onNodeWithTag("find_input")
                 .performTextInput("xyz")
 
-            composeTestRule.onNodeWithText("No matches")
+            composeTestRule.onNodeWithText("(0/0)")
+                .assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun testMatchingOptionsSheetTogglesOptions() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), FindAndReplaceActivity::class.java).apply {
+            putExtra(Intent.EXTRA_PROCESS_TEXT, "and sand")
+        }
+
+        ActivityScenario.launch<FindAndReplaceActivity>(intent).use {
+            composeTestRule.onNodeWithTag("find_input")
+                .performTextInput("and")
+            composeTestRule.onNodeWithText("(1/2)")
+                .assertIsDisplayed()
+
+            composeTestRule.onNodeWithTag("matching_options_button")
+                .performClick()
+            composeTestRule.onNodeWithText("Matching Options", substring = true)
+                .assertIsDisplayed()
+            composeTestRule.onNodeWithTag("whole_word_button")
+                .performClick()
+                .assertIsOn()
+
+            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            composeTestRule.waitUntil(timeoutMillis = 5_000) {
+                composeTestRule.onAllNodesWithTag("matching_options_sheet").fetchSemanticsNodes().isEmpty()
+            }
+
+            composeTestRule.onNodeWithText("(1/1)")
                 .assertIsDisplayed()
         }
     }
