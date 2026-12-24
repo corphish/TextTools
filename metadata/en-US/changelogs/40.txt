@@ -1,0 +1,6 @@
+- Choose the app's color in Settings: random, your own, or Material You (Android 12+). Your choice is remembered and used by every tool.
+- New look for Settings, with on/off settings switched by a power button.
+- Colored outlines instead of glow for what is selected or active.
+- Slimmer buttons, cards and dialogs.
+- Saved filters: the Done button stays in view.
+- Library updates.

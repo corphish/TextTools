@@ -1,0 +1,10 @@
+- Choose the app's color in Settings:
+  - Random: a new color every launch, as before. Shuffle it any time.
+  - My choice: pick your own color with a slider.
+  - Material You: use your system's color, which follows your wallpaper (Android 12 and up).
+  - My choice and Material You are remembered, and used by every tool you open from text selection too.
+- Settings have a new look: each one shows its current value, with a button next to it to change it. On/off settings are now switched with a power button.
+- What is selected or active is now highlighted with a colored outline instead of a glow.
+- Buttons, cards and dialogs are slimmer, with thinner outlines.
+- Find & Replace: the Done button of the Saved filters sheet stays in view while you scroll.
+- Library updates.
