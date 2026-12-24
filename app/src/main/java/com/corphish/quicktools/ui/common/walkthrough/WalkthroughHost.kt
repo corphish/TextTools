@@ -61,9 +61,9 @@ import com.corphish.quicktools.ui.common.FocusedLastWord
 import com.corphish.quicktools.viewmodels.WalkthroughUiState
 import com.corphish.quicktools.viewmodels.WalkthroughViewModel
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
-import com.corphish.quicktools.ui.common.SecondaryButton
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.button.PrimaryButton
+import com.tabotabo.ui.button.SecondaryButton
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.text.EmphasisText
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
@@ -278,7 +278,7 @@ private fun WalkthroughCard(
     val spacing = TabotaboTheme.dimensions.spacing
     val title = stringResource(state.step.title)
 
-    GlowCard(
+    TabotaboCard(
         modifier = Modifier
             .semantics { paneTitle = title }
             .animateContentSize(tween(TabotaboTheme.motion.crossfadeMillis)),

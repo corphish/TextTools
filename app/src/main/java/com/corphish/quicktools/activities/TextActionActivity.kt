@@ -50,7 +50,7 @@ import com.corphish.quicktools.viewmodels.TextActionViewModel
 import com.tabotabo.ui.layout.CardList
 import com.tabotabo.ui.layout.LocalScreenLayoutInfo
 import com.tabotabo.ui.motion.PopInContent
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
 import com.tabotabo.ui.typography.body
@@ -309,7 +309,7 @@ private const val PREVIEW_MAX_LINES = 4
  */
 @Composable
 fun TextPreview(text: String, modifier: Modifier = Modifier, maxLines: Int = PREVIEW_MAX_LINES) {
-    GlowCard(modifier = modifier.fillMaxWidth(), glow = false) {
+    TabotaboCard(modifier = modifier.fillMaxWidth()) {
         SectionLabel(text = stringResource(id = R.string.preview))
         Text(
             text = text,
@@ -335,11 +335,10 @@ fun TextPreview(text: String, modifier: Modifier = Modifier, maxLines: Int = PRE
 private fun ActionItem(action: ParsedTextAction, onClick: () -> Unit) {
     val showsDetectedText = action.type != IntentAction.COPY_TO_CLIPBOARD && action.type != IntentAction.APPLY
 
-    GlowCard(
+    TabotaboCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         highlighted = action.type == IntentAction.APPLY,
-        glow = false,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ButtonIcon(action.type.icon(), tint = TabotaboTheme.colors.primary)

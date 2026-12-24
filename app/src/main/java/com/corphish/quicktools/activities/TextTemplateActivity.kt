@@ -47,12 +47,12 @@ import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.viewmodels.TextTemplateViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
+import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.layout.CardList
 import com.tabotabo.ui.layout.LocalScreenLayoutInfo
 import com.tabotabo.ui.settings.SettingsSection
-import com.tabotabo.ui.surface.GlowCard
 import com.tabotabo.ui.surface.SelectablePillRow
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.text.Fact
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
@@ -240,7 +240,7 @@ private const val SELECTED_TEXT_MAX_LINES = 6
 private fun SelectedTextSection(text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.s)) {
         SectionLabel(text = stringResource(R.string.template_selected_text))
-        GlowCard(modifier = Modifier.fillMaxWidth()) {
+        TabotaboCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = text,
                 style = TabotaboTheme.typography.body,
@@ -265,7 +265,7 @@ private fun TemplateHelpSection(exampleInput: String, exampleResult: String) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         SectionLabel(text = stringResource(R.string.template_help_title))
         Subtitle(text = stringResource(R.string.template_help_body), maxLines = Int.MAX_VALUE)
-        GlowCard(modifier = Modifier.fillMaxWidth()) {
+        TabotaboCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
                 Fact(title = stringResource(R.string.template_example_template), value = EXAMPLE_TEMPLATE)
                 Fact(title = stringResource(R.string.template_example_text), value = exampleInput)
@@ -296,7 +296,7 @@ fun TemplateItem(
     modifier: Modifier = Modifier,
     preview: String? = null,
 ) {
-    GlowCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+    TabotaboCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

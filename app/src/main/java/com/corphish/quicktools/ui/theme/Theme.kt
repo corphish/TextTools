@@ -28,13 +28,14 @@ import com.tabotabo.ui.theme.TabotaboTheme
 
 /**
  * App dimensions: Tabotabo's defaults with narrower side margins between the content and the
- * screen edges (about 16dp in portrait and 33dp in landscape on a typical phone, instead of
- * about 33dp and 58dp), and a 16dp corner radius for rounded elements (cards, dialogs,
- * buttons, text fields, bottom sheet; pills keep Tabotabo's fully round shape).
+ * screen edges (16dp in portrait and 32dp in landscape on a typical phone, instead of 32dp and
+ * 60dp), and one 16dp corner radius for rounded elements (cards, dialogs, buttons, text fields,
+ * bottom sheet; pills keep Tabotabo's fully round shape).
  */
 private val AppDimensions = TabotaboDimensions(
     portraitMarginFraction = 0.04f,
     landscapeMarginFraction = 0.08f,
+    buttonCorner = 16.dp,
     cardCorner = 16.dp,
 )
 

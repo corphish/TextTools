@@ -46,11 +46,11 @@ import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.QuickToolsTheme
 import com.corphish.quicktools.viewmodels.OnBoardingViewModel
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
+import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.layout.LocalScreenLayoutInfo
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.motion.PopInContent
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.text.ScreenTitle
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
@@ -209,7 +209,7 @@ private fun AppLogo() {
 
 /**
  * Context menu mode selection: back arrow, title, description and one card per mode (the
- * selected one glowing with a check), with a Done button.
+ * selected one highlighted with a check), with a Done button.
  * - Portrait: everything stacked at the bottom, left aligned, scrolling when it doesn't fit.
  * - Landscape: the logo on the left, as on the welcome page; back arrow, title, description,
  *   the mode cards and the button centred in the right pane, which holds every choice.
@@ -322,7 +322,7 @@ private fun ModeSelectionIntro(onBack: () -> Unit, modifier: Modifier = Modifier
 }
 
 /**
- * Selectable card describing one context menu mode; glows and shows a check while selected.
+ * Selectable card describing one context menu mode; highlighted, with a check, while selected.
  *
  * @param mode Mode the card describes.
  * @param isSelected Whether this mode is selected.
@@ -340,7 +340,7 @@ private fun ModeCard(
         AppMode.MULTI -> R.string.mode_multi_title to R.string.mode_multi_desc
     }
 
-    GlowCard(
+    TabotaboCard(
         modifier = Modifier
             .fillMaxWidth()
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),

@@ -2,15 +2,10 @@ package com.corphish.quicktools.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,135 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.corphish.quicktools.R
-import com.tabotabo.ui.button.PrimaryButton as TabotaboPrimaryButton
-import com.tabotabo.ui.button.SecondaryButton as TabotaboSecondaryButton
-import com.tabotabo.ui.button.TabotaboButtonColors
-import com.tabotabo.ui.button.TabotaboButtonDefaults
 import com.tabotabo.ui.theme.TabotaboTheme
 
 /** Size of icons shown inside buttons and icon actions. */
 private val ButtonIconSize = 20.dp
-
-/** Corner shape shared by the app's buttons, taken from the theme's card corner. */
-@Composable
-private fun appButtonShape() = RoundedCornerShape(TabotaboTheme.dimensions.cardCorner)
-
-/**
- * Tabotabo's [TabotaboPrimaryButton] text overload, with the app's corner radius.
- *
- * @param text Button label.
- * @param onClick Called when the button is clicked.
- * @param modifier Modifier for the button.
- * @param enabled Whether the button can be clicked.
- * @param leadingIcon Optional icon before the label.
- * @param trailingIcon Optional icon after the label.
- * @param colors Button colors.
- */
-@Composable
-fun PrimaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
-    colors: TabotaboButtonColors = TabotaboButtonDefaults.primaryColors(),
-) {
-    TabotaboPrimaryButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        colors = colors,
-        shape = appButtonShape(),
-    ) {
-        ButtonLabel(text, leadingIcon, trailingIcon)
-    }
-}
-
-/**
- * Tabotabo's [TabotaboSecondaryButton] text overload, with the app's corner radius.
- *
- * @param text Button label.
- * @param onClick Called when the button is clicked.
- * @param modifier Modifier for the button.
- * @param enabled Whether the button can be clicked.
- * @param leadingIcon Optional icon before the label.
- * @param trailingIcon Optional icon after the label.
- * @param colors Button colors.
- */
-@Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
-    colors: TabotaboButtonColors = TabotaboButtonDefaults.secondaryColors(),
-) {
-    TabotaboSecondaryButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        colors = colors,
-        shape = appButtonShape(),
-    ) {
-        ButtonLabel(text, leadingIcon, trailingIcon)
-    }
-}
-
-/**
- * Tabotabo's [TabotaboSecondaryButton] content overload, with the app's corner radius.
- *
- * @param onClick Called when the button is clicked.
- * @param modifier Modifier for the button.
- * @param enabled Whether the button can be clicked.
- * @param colors Button colors.
- * @param contentPadding Padding between the button's border and its content.
- * @param content Button content.
- */
-@Composable
-fun SecondaryButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    colors: TabotaboButtonColors = TabotaboButtonDefaults.secondaryColors(),
-    contentPadding: PaddingValues = TabotaboButtonDefaults.ContentPadding,
-    content: @Composable RowScope.() -> Unit,
-) {
-    TabotaboSecondaryButton(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        colors = colors,
-        shape = appButtonShape(),
-        contentPadding = contentPadding,
-        content = content,
-    )
-}
-
-/** A button's icons and single-line marquee label (mirrors Tabotabo's private one). */
-@Composable
-private fun RowScope.ButtonLabel(
-    text: String,
-    leadingIcon: (@Composable () -> Unit)?,
-    trailingIcon: (@Composable () -> Unit)?,
-) {
-    if (leadingIcon != null) {
-        Box(Modifier.size(TabotaboButtonDefaults.IconSize), contentAlignment = Alignment.Center) { leadingIcon() }
-        Spacer(Modifier.width(TabotaboButtonDefaults.IconSpacing))
-    }
-    Text(
-        text = text,
-        maxLines = 1,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.weight(1f, fill = false).basicMarquee(iterations = Int.MAX_VALUE),
-    )
-    if (trailingIcon != null) {
-        Spacer(Modifier.width(TabotaboButtonDefaults.IconSpacing))
-        Box(Modifier.size(TabotaboButtonDefaults.IconSize), contentAlignment = Alignment.Center) { trailingIcon() }
-    }
-}
 
 /**
  * Icon sized for a button's leading/trailing slot or an `IconAction`.

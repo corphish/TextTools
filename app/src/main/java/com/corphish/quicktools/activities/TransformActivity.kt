@@ -69,11 +69,11 @@ import com.corphish.quicktools.ui.common.wordCountTextStyle
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.viewmodels.TextTransformViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
-import com.corphish.quicktools.ui.common.PrimaryButton
-import com.corphish.quicktools.ui.common.SecondaryButton
+import com.tabotabo.ui.button.PrimaryButton
+import com.tabotabo.ui.button.SecondaryButton
 import com.tabotabo.ui.button.TabotaboButtonDefaults
 import com.tabotabo.ui.layout.ScreenScaffold
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.theme.TabotaboTheme
 import com.tabotabo.ui.typography.body
 import com.tabotabo.ui.typography.label
@@ -444,12 +444,11 @@ private fun ExpandableSelector(
     val spacing = TabotaboTheme.dimensions.spacing
     val chevronRotation by animateFloatAsState(if (expanded) 90f else 0f, label = "chevron")
 
-    GlowCard(
+    TabotaboCard(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
         highlighted = expanded,
-        glow = false,
         contentPadding = PaddingValues(),
     ) {
         Row(

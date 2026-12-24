@@ -64,9 +64,9 @@ import com.corphish.quicktools.viewmodels.FindReplaceSavedViewModel
 import com.corphish.quicktools.viewmodels.TextReplacementViewModel
 import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
-import com.corphish.quicktools.ui.common.SecondaryButton
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.button.PrimaryButton
+import com.tabotabo.ui.button.SecondaryButton
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -665,7 +665,7 @@ private fun RuleCard(
 ) {
     val options = optionsSummary(rule.options)
 
-    GlowCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
+    TabotaboCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 if (title != null) {

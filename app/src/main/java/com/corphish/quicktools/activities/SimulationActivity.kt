@@ -42,7 +42,7 @@ import com.corphish.quicktools.ui.theme.QuickToolsTheme
 import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.ActionStack
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
+import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.surface.TabotaboDialog
 import com.tabotabo.ui.text.Subtitle

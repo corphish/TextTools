@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tabotabo.ui.button.ActionStack
+import com.tabotabo.ui.layout.DimensionScale
 import com.tabotabo.ui.layout.LocalScreenLayoutInfo
 import com.tabotabo.ui.layout.ScreenLayoutInfo
 import com.tabotabo.ui.layout.ScreenScaffold
@@ -51,6 +52,12 @@ private val ExpandedThreshold = 600.dp
  */
 internal fun sizeClassFor(shorterSide: Dp): SizeClass =
     if (shorterSide >= ExpandedThreshold) SizeClass.Expanded else SizeClass.Compact
+
+/**
+ * Margin or gap that is [fraction] of [shorterSide], rounded to Tabotabo's [DimensionScale] as
+ * `ScreenScaffold` does.
+ */
+internal fun scaledMargin(shorterSide: Dp, fraction: Float): Dp = DimensionScale.nearest(shorterSide * fraction)
 
 /**
  * The app's screen scaffold: Tabotabo's `ScreenScaffold`, plus control over where the header
@@ -111,7 +118,7 @@ private fun LandscapePanes(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val dimensions = TabotaboTheme.dimensions
-    val margin = shorterSide * dimensions.landscapeMarginFraction
+    val margin = scaledMargin(shorterSide, dimensions.landscapeMarginFraction)
     val layoutInfo = ScreenLayoutInfo(
         isLandscape = true,
         sizeClass = sizeClassFor(shorterSide),
@@ -123,7 +130,7 @@ private fun LandscapePanes(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = margin, vertical = dimensions.spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(shorterSide * dimensions.portraitMarginFraction),
+            horizontalArrangement = Arrangement.spacedBy(scaledMargin(shorterSide, dimensions.portraitMarginFraction)),
         ) {
             Box(
                 modifier = Modifier

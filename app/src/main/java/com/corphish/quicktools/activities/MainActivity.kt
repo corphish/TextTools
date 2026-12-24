@@ -58,8 +58,8 @@ import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.QuickToolsTheme
 import com.corphish.quicktools.viewmodels.MainViewModel
 import com.tabotabo.ui.button.IconAction
-import com.corphish.quicktools.ui.common.PrimaryButton
-import com.tabotabo.ui.surface.GlowCard
+import com.tabotabo.ui.button.PrimaryButton
+import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.surface.TabotaboDialog
 import com.tabotabo.ui.surface.Tag
 import com.tabotabo.ui.text.ScreenTitle
@@ -103,8 +103,8 @@ class MainActivity : ComponentActivity() {
  * feature tiles and a Simulate button. In portrait the description is the first item of the
  * grid and scrolls with the tiles; in landscape it stays under the title in the header. Tapping
  * a tile shows its details; in edit mode it turns the feature on or off instead, and enabled
- * features glow. The grid always has two columns. In landscape the header and Simulate button
- * sit at the bottom of the right pane (see [AppScreenScaffold]).
+ * features are outlined in the primary color. The grid always has two columns. In landscape the
+ * header and Simulate button sit at the bottom of the right pane (see [AppScreenScaffold]).
  * The first tile, the actions and the Simulate button are
  * targets of [Walkthroughs.MAIN].
  *
@@ -283,7 +283,7 @@ private fun MainGrid(
 
 /**
  * Compact tile of one feature: its icon and name. In edit mode the tile toggles the feature
- * and glows while it is enabled; otherwise tapping it calls [onClick].
+ * and is outlined in the primary color while it is enabled; otherwise tapping it calls [onClick].
  *
  * @param feature Feature to show.
  * @param shouldEdit Whether the screen is in edit mode.
@@ -304,7 +304,7 @@ fun FeatureTile(
     val colors = TabotaboTheme.colors
     val dimmed = shouldEdit && !enabled
 
-    GlowCard(
+    TabotaboCard(
         modifier = modifier
             .fillMaxWidth()
             .then(
