@@ -3,12 +3,12 @@ package com.corphish.quicktools.repository
 import android.content.Context
 import android.content.SharedPreferences
 import com.corphish.quicktools.data.Appearance
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.functions.ThemeFunctions
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -27,8 +27,13 @@ class ThemeRepositoryImplTest {
         every { themeFunctions.randomHue(any()) } returnsMany listOf(120f, 300f)
     }
 
-    private fun createRepository(storedAppearance: String?, storedHue: Float? = null): ThemeRepositoryImpl {
+    private fun createRepository(
+        storedAppearance: String?,
+        storedHue: Float? = null,
+        storedMaterialYou: Boolean = false,
+    ): ThemeRepositoryImpl {
         every { sharedPreferences.getString("appearance", null) } returns storedAppearance
+        every { sharedPreferences.getBoolean("material_you", false) } returns storedMaterialYou
         every { sharedPreferences.contains("custom_hue") } returns (storedHue != null)
         every { sharedPreferences.getFloat("custom_hue", any()) } returns (storedHue ?: 0f)
         return ThemeRepositoryImpl(context, themeFunctions)
@@ -64,34 +69,51 @@ class ThemeRepositoryImplTest {
     }
 
     @Test
-    fun testCustomHue_NullWhenUnset() {
-        assertNull(createRepository(null).customHue.value)
+    fun testThemeColor_DefaultsToRandomWhenUnset() {
+        assertEquals(ThemeColor.Random, createRepository(null).themeColor.value)
     }
 
     @Test
-    fun testCustomHue_ReadsStoredValueAndStartsSessionWithIt() {
+    fun testThemeColor_ReadsStoredHueAndStartsSessionWithIt() {
         val repository = createRepository(null, storedHue = 210f)
 
-        assertEquals(210f, repository.customHue.value)
+        assertEquals(ThemeColor.Custom(210f), repository.themeColor.value)
         assertEquals(210f, repository.sessionHue.value, 0f)
     }
 
     @Test
-    fun testSetCustomHue_PersistsAndPublishes() {
-        val repository = createRepository(null)
-        repository.setCustomHue(75f)
-
-        verify { editor.putFloat("custom_hue", 75f) }
-        assertEquals(75f, repository.customHue.value)
+    fun testThemeColor_ReadsStoredMaterialYou() {
+        assertEquals(ThemeColor.MaterialYou, createRepository(null, storedMaterialYou = true).themeColor.value)
     }
 
     @Test
-    fun testSetCustomHue_NullForgetsStoredValue() {
-        val repository = createRepository(null, storedHue = 210f)
-        repository.setCustomHue(null)
+    fun testSetThemeColor_Custom() {
+        val repository = createRepository(null)
+        repository.setThemeColor(ThemeColor.Custom(75f))
 
+        verify { editor.putFloat("custom_hue", 75f) }
+        verify { editor.putBoolean("material_you", false) }
+        assertEquals(ThemeColor.Custom(75f), repository.themeColor.value)
+    }
+
+    @Test
+    fun testSetThemeColor_MaterialYou() {
+        val repository = createRepository(null, storedHue = 210f)
+        repository.setThemeColor(ThemeColor.MaterialYou)
+
+        verify { editor.putBoolean("material_you", true) }
         verify { editor.remove("custom_hue") }
-        assertNull(repository.customHue.value)
+        assertEquals(ThemeColor.MaterialYou, repository.themeColor.value)
+    }
+
+    @Test
+    fun testSetThemeColor_RandomForgetsStoredValues() {
+        val repository = createRepository(null, storedHue = 210f)
+        repository.setThemeColor(ThemeColor.Random)
+
+        verify { editor.putBoolean("material_you", false) }
+        verify { editor.remove("custom_hue") }
+        assertEquals(ThemeColor.Random, repository.themeColor.value)
     }
 
     @Test

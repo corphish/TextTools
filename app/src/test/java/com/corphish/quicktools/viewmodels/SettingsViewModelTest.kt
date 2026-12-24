@@ -2,6 +2,7 @@ package com.corphish.quicktools.viewmodels
 
 import com.corphish.quicktools.MainDispatcherRule
 import com.corphish.quicktools.data.Appearance
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.repository.AppMode
 import com.corphish.quicktools.repository.ContextMenuOptionsRepository
 import com.corphish.quicktools.repository.SettingsRepository
@@ -138,11 +139,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun testUpdateHue() {
-        viewModel.updateHue(120f, isCustom = true)
-        verify { themeUseCase.setHue(120f, true) }
-
-        viewModel.updateHue(30f, isCustom = false)
-        verify { themeUseCase.setHue(30f, false) }
+    fun testUpdateColor() {
+        viewModel.updateColor(ThemeColor.Custom(120f), 120f)
+        verify { themeUseCase.setColor(ThemeColor.Custom(120f), 120f) }
     }
 }

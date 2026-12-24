@@ -47,10 +47,11 @@ import com.corphish.quicktools.ui.common.ButtonIcon
 import com.corphish.quicktools.ui.common.FocusedFirstWord
 import com.corphish.quicktools.ui.theme.AppTheme
 import com.corphish.quicktools.ui.theme.LocalHueState
+import com.corphish.quicktools.ui.theme.systemMaterialYouChoice
+import com.corphish.quicktools.ui.theme.toThemeColor
 import com.corphish.quicktools.viewmodels.SettingsViewModel
 import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.button.SecondaryButton
-import com.tabotabo.ui.color.ColorChoice
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.motion.PopInContent
 import com.tabotabo.ui.settings.AppearanceSetting
@@ -232,9 +233,8 @@ fun AppSettings(settingsViewModel: SettingsViewModel) {
             description = stringResource(R.string.appearance_desc),
             modifier = Modifier.testTag("appearance_setting"),
             hueState = hueState,
-            onColorChoiceChange = {
-                settingsViewModel.updateHue(hueState.hue.degrees, isCustom = it is ColorChoice.Custom)
-            },
+            colorOptions = listOfNotNull(systemMaterialYouChoice()),
+            onColorChoiceChange = { settingsViewModel.updateColor(it.toThemeColor(), hueState.hue.degrees) },
             colorLabels = ColorSettingLabels(
                 title = stringResource(R.string.color_title),
                 description = stringResource(R.string.color_desc),

@@ -17,7 +17,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.viewmodels.ThemeViewModel
+import com.tabotabo.ui.color.ColorChoice
 import com.tabotabo.ui.color.Hue
 import com.tabotabo.ui.color.HueState
 import com.tabotabo.ui.color.rememberHueState
@@ -49,9 +51,9 @@ val LocalHueState = staticCompositionLocalOf<HueState> {
 }
 
 /**
- * App theme for activities. Reads the appearance and hue for the hosting activity from
- * [ThemeViewModel] and applies them through [QuickToolsTheme], using a single [HueState] whose
- * hue follows the [viewModel].
+ * App theme for activities. Reads the appearance and color for the hosting activity from
+ * [ThemeViewModel] and applies them through [QuickToolsTheme], using a single [HueState] that
+ * follows the [viewModel] and, for Material You, the system.
  *
  * Requires a Hilt entry point (`@AndroidEntryPoint`) activity; previews should use
  * [QuickToolsTheme] directly.
@@ -66,12 +68,12 @@ fun AppTheme(
 ) {
     val appearance by viewModel.appearance.collectAsState()
     val hue by viewModel.hue.collectAsState()
-    val customHue by viewModel.customHue.collectAsState()
-    val isCustom = hue == customHue
+    val themeColor by viewModel.themeColor.collectAsState()
+    val choice = colorChoiceFor(themeColor, hue, systemMaterialYouChoice())
     // One HueState for the whole lifetime, so light/dark switches keep the same colors
-    val hueState = remember { HueState(Hue(hue)).apply { show(hue, isCustom) } }
+    val hueState = remember { HueState(Hue(hue)).apply { show(choice, hue) } }
 
-    LaunchedEffect(hue, isCustom) { hueState.show(hue, isCustom) }
+    LaunchedEffect(choice, hue) { hueState.show(choice, hue) }
 
     QuickToolsTheme(
         darkTheme = appearance.isDark ?: isSystemInDarkTheme(),
@@ -86,13 +88,40 @@ private object NoRandomness : Random() {
 }
 
 /**
- * Shows the hue [degrees] as the user's own choice when [isCustom], or else as a random one, which
- * is what color settings name it.
+ * What a screen shows for the user's color choice.
+ *
+ * @param themeColor The user's choice.
+ * @param hue Hue of the screen in degrees, used unless the choice is Material You.
+ * @param materialYou The system's Material You color, or null when it has none.
+ * @return [materialYou] if chosen and available, a custom choice if [hue] is the one the user
+ * picked, or else random.
  */
-internal fun HueState.show(degrees: Float, isCustom: Boolean) {
-    hue = Hue(degrees)
-    // Setting a hue makes it a custom one. Only a shuffle makes it random, so shuffle by nothing
-    if (!isCustom) shuffle(NoRandomness, minDistance = 0f)
+internal fun colorChoiceFor(themeColor: ThemeColor, hue: Float, materialYou: ColorChoice.Fixed?): ColorChoice = when {
+    themeColor == ThemeColor.MaterialYou && materialYou != null -> materialYou
+    themeColor == ThemeColor.Custom(hue) -> ColorChoice.Custom(Hue(hue))
+    else -> ColorChoice.Random
+}
+
+/** The setting to save for this choice. Material You is the only fixed color the app offers. */
+internal fun ColorChoice.toThemeColor(): ThemeColor = when (this) {
+    ColorChoice.Random -> ThemeColor.Random
+    is ColorChoice.Custom -> ThemeColor.Custom(hue.degrees)
+    is ColorChoice.Fixed -> ThemeColor.MaterialYou
+}
+
+/**
+ * Shows [choice], which is also what color settings name.
+ *
+ * @param randomHue Hue in degrees to show for a random [choice]; the others have their own.
+ */
+internal fun HueState.show(choice: ColorChoice, randomHue: Float) {
+    if (choice != ColorChoice.Random) {
+        select(choice)
+    } else {
+        hue = Hue(randomHue)
+        // Setting a hue makes it a custom one. Only a shuffle makes it random, so shuffle by nothing
+        shuffle(NoRandomness, minDistance = 0f)
+    }
 }
 
 /**

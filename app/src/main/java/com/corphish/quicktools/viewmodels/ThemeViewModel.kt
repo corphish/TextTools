@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.usecases.ThemeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,13 +35,13 @@ class ThemeViewModel @Inject constructor(
     /** The user's appearance choice. */
     val appearance: StateFlow<Appearance> = themeUseCase.appearance
 
-    /** Hue in degrees for this activity. */
+    /** Hue in degrees for this activity, unless the [themeColor] is Material You, which the theme resolves. */
     val hue: StateFlow<Float> = when {
         inheritedHue != null -> MutableStateFlow(inheritedHue)
         savedStateHandle.contains(Intent.EXTRA_PROCESS_TEXT) -> MutableStateFlow(themeUseCase.newToolHue())
         else -> themeUseCase.sessionHue
     }
 
-    /** Hue the user picked for the whole app, or null when colors are random. */
-    val customHue: StateFlow<Float?> = themeUseCase.customHue
+    /** The user's color choice. */
+    val themeColor: StateFlow<ThemeColor> = themeUseCase.themeColor
 }

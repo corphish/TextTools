@@ -320,6 +320,7 @@
     <string name="color_desc">A new color every launch, or one you choose.</string>
     <string name="color_random">Random</string>
     <string name="color_custom">My choice</string>
+    <string name="color_material_you">Material You</string>
     <string name="color_hue">Hue</string>
     <string name="edit_color">Edit color</string>
     <string name="switch_on">On</string>

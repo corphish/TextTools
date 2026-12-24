@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.lifecycle.SavedStateHandle
 import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.usecases.ThemeUseCase
 import io.mockk.every
 import io.mockk.mockk
@@ -19,13 +20,13 @@ class ThemeViewModelTest {
     private val themeUseCase: ThemeUseCase = mockk(relaxed = true)
     private val appearance = MutableStateFlow(Appearance.LIGHT)
     private val sessionHue = MutableStateFlow(90f)
-    private val customHue = MutableStateFlow<Float?>(null)
+    private val themeColor = MutableStateFlow<ThemeColor>(ThemeColor.Random)
 
     @Before
     fun setUp() {
         every { themeUseCase.appearance } returns appearance
         every { themeUseCase.sessionHue } returns sessionHue
-        every { themeUseCase.customHue } returns customHue
+        every { themeUseCase.themeColor } returns themeColor
         every { themeUseCase.newToolHue() } returns 270f
     }
 
@@ -47,8 +48,8 @@ class ThemeViewModelTest {
     }
 
     @Test
-    fun testCustomHue() {
-        assertSame(customHue, appLaunch().customHue)
+    fun testThemeColor() {
+        assertSame(themeColor, appLaunch().themeColor)
     }
 
     @Test

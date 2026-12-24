@@ -1,10 +1,11 @@
 package com.corphish.quicktools.repository
 
 import com.corphish.quicktools.data.Appearance
+import com.corphish.quicktools.data.ThemeColor
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Repository for the app's theme state: the persisted [Appearance] and custom hue, and the in-memory
+ * Repository for the app's theme state: the persisted [Appearance] and [ThemeColor], and the in-memory
  * hue shared by every screen of the current app session.
  */
 interface ThemeRepository {
@@ -14,18 +15,15 @@ interface ThemeRepository {
     /** Persists [appearance] and publishes it to [ThemeRepository.appearance]. */
     fun setAppearance(appearance: Appearance)
 
-    /**
-     * Hue (in degrees) the user picked for the whole app, persisted across launches, or null when
-     * colors are random.
-     */
-    val customHue: StateFlow<Float?>
+    /** The user's color choice, persisted across launches. */
+    val themeColor: StateFlow<ThemeColor>
 
-    /** Persists [degrees] as the [customHue], or goes back to random colors when null. */
-    fun setCustomHue(degrees: Float?)
+    /** Persists [color] and publishes it to [themeColor]. */
+    fun setThemeColor(color: ThemeColor)
 
     /**
      * Hue (in degrees) shared by the app's own screens for this process. A fresh app launch
-     * starts it from the [customHue], or from a new random hue when there is none.
+     * starts it from the user's custom hue, or from a new random one when there is none.
      */
     val sessionHue: StateFlow<Float>
 

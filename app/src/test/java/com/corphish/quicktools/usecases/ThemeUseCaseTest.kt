@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import com.corphish.quicktools.data.Appearance
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.repository.ThemeRepository
 import io.mockk.every
 import io.mockk.mockk
@@ -16,14 +17,14 @@ class ThemeUseCaseTest {
     private val themeRepository: ThemeRepository = mockk(relaxed = true)
     private val appearance = MutableStateFlow(Appearance.DARK)
     private val sessionHue = MutableStateFlow(90f)
-    private val customHue = MutableStateFlow<Float?>(null)
+    private val themeColor = MutableStateFlow<ThemeColor>(ThemeColor.Random)
     private lateinit var themeUseCase: ThemeUseCase
 
     @Before
     fun setUp() {
         every { themeRepository.appearance } returns appearance
         every { themeRepository.sessionHue } returns sessionHue
-        every { themeRepository.customHue } returns customHue
+        every { themeRepository.themeColor } returns themeColor
         themeUseCase = ThemeUseCase(themeRepository)
     }
 
@@ -44,21 +45,14 @@ class ThemeUseCaseTest {
     }
 
     @Test
-    fun testCustomHue() {
-        assertSame(customHue, themeUseCase.customHue)
+    fun testThemeColor() {
+        assertSame(themeColor, themeUseCase.themeColor)
     }
 
     @Test
-    fun testSetHue_CustomIsKept() {
-        themeUseCase.setHue(200f, isCustom = true)
-        verify { themeRepository.setCustomHue(200f) }
-        verify { themeRepository.setSessionHue(200f) }
-    }
-
-    @Test
-    fun testSetHue_RandomLastsForTheSessionOnly() {
-        themeUseCase.setHue(200f, isCustom = false)
-        verify { themeRepository.setCustomHue(null) }
+    fun testSetColor() {
+        themeUseCase.setColor(ThemeColor.MaterialYou, 200f)
+        verify { themeRepository.setThemeColor(ThemeColor.MaterialYou) }
         verify { themeRepository.setSessionHue(200f) }
     }
 
@@ -70,7 +64,7 @@ class ThemeUseCaseTest {
 
     @Test
     fun testNewToolHue_UsesCustomHue() {
-        customHue.value = 45f
+        themeColor.value = ThemeColor.Custom(45f)
         assertEquals(45f, themeUseCase.newToolHue(), 0f)
         verify(exactly = 0) { themeRepository.randomHue() }
     }

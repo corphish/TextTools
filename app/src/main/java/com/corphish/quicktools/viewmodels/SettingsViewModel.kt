@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.corphish.quicktools.BuildConfig
 import com.corphish.quicktools.data.Appearance
 import com.corphish.quicktools.data.Constants
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.repository.AppMode
 import com.corphish.quicktools.repository.ContextMenuOptionsRepository
 import com.corphish.quicktools.repository.SettingsRepository
@@ -121,11 +122,11 @@ class SettingsViewModel @Inject constructor(
     }
 
     /**
-     * Applies the hue the user chose, in [degrees]. It is kept for future launches when it
-     * [isCustom]; otherwise it is a random one and colors stay random.
+     * Persists the [color] choice, whose current hue is [hue] degrees; every open screen picks it
+     * up through its theme.
      */
-    fun updateHue(degrees: Float, isCustom: Boolean) {
-        themeUseCase.setHue(degrees, isCustom)
+    fun updateColor(color: ThemeColor, hue: Float) {
+        themeUseCase.setColor(color, hue)
     }
 
     fun clearAllTemplates() {

@@ -1,6 +1,7 @@
 package com.corphish.quicktools.usecases
 
 import com.corphish.quicktools.data.Appearance
+import com.corphish.quicktools.data.ThemeColor
 import com.corphish.quicktools.repository.ThemeRepository
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -9,7 +10,8 @@ import javax.inject.Inject
  * Resolves the theme inputs for a screen.
  *
  * Hue rules:
- * - A hue the user picked is used everywhere, in every launch. Without one, colors are random:
+ * - A color the user picked, or Material You, is used everywhere. The theme reads the Material You
+ *   hue from the system itself. Otherwise, colors are random:
  * - The app's own screens (main, settings, on-boarding, simulation) share one session hue.
  * - Every tool launched with text to process gets its own random hue.
  */
@@ -29,22 +31,23 @@ class ThemeUseCase @Inject constructor(
     val sessionHue: StateFlow<Float>
         get() = themeRepository.sessionHue
 
-    /** Hue the user picked for the whole app, or null when colors are random. */
-    val customHue: StateFlow<Float?>
-        get() = themeRepository.customHue
+    /** The user's color choice. */
+    val themeColor: StateFlow<ThemeColor>
+        get() = themeRepository.themeColor
 
     /**
-     * Applies a color the user chose in the settings to the app's own screens.
+     * Persists the user's color choice and applies it to the app's own screens.
      *
-     * @param degrees Hue to use from now on.
-     * @param isCustom Whether to keep the hue for future launches and tools too. When false it is
-     * a random one, which only lasts for this session.
+     * @param color The choice.
+     * @param hue Hue in degrees the choice stands for right now; for [ThemeColor.Random], the
+     * random one to use for this session.
      */
-    fun setHue(degrees: Float, isCustom: Boolean) {
-        themeRepository.setCustomHue(degrees.takeIf { isCustom })
-        themeRepository.setSessionHue(degrees)
+    fun setColor(color: ThemeColor, hue: Float) {
+        themeRepository.setThemeColor(color)
+        themeRepository.setSessionHue(hue)
     }
 
     /** Returns the hue for a newly launched tool: the user's own, or else a fresh random one. */
-    fun newToolHue(): Float = themeRepository.customHue.value ?: themeRepository.randomHue()
+    fun newToolHue(): Float =
+        (themeRepository.themeColor.value as? ThemeColor.Custom)?.hue ?: themeRepository.randomHue()
 }

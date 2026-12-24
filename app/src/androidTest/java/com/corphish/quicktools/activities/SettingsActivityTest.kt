@@ -1,10 +1,12 @@
 package com.corphish.quicktools.activities
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import com.corphish.quicktools.R
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -32,10 +34,13 @@ class SettingsActivityTest {
     private fun onSetting(settingTag: String, matcher: SemanticsMatcher) =
         composeTestRule.onNode(matcher and hasAnyAncestor(hasTestTag(settingTag)))
 
-    /** Opens the options sheet of the setting tagged [settingTag], picks [option] and closes the sheet. */
-    private fun pickOption(settingTag: String, @StringRes option: Int) {
+    /**
+     * Opens the options sheet of the setting tagged [settingTag] with the button described by
+     * [edit], picks [option] and closes the sheet.
+     */
+    private fun pickOption(settingTag: String, @StringRes option: Int, @StringRes edit: Int = R.string.edit) {
         val activity = composeTestRule.activity
-        onSetting(settingTag, hasContentDescription(activity.getString(R.string.edit)))
+        onSetting(settingTag, hasContentDescription(activity.getString(edit)))
             .performScrollTo()
             .performClick()
         composeTestRule.onNode(isSelectable() and hasText(activity.getString(option)))
@@ -93,6 +98,21 @@ class SettingsActivityTest {
             .assertIsDisplayed()
 
         // Shuffling makes it random again
+        onSetting("appearance_setting", hasContentDescription(activity.getString(R.string.shuffle_colors)))
+            .performClick()
+        onSetting("appearance_setting", hasText(activity.getString(R.string.color_random)))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    fun testMaterialYouColor() {
+        val activity = composeTestRule.activity
+        pickOption("appearance_setting", R.string.color_material_you, edit = R.string.edit_color)
+        onSetting("appearance_setting", hasText(activity.getString(R.string.color_material_you)))
+            .assertIsDisplayed()
+
+        // Shuffling leaves Material You for a random color
         onSetting("appearance_setting", hasContentDescription(activity.getString(R.string.shuffle_colors)))
             .performClick()
         onSetting("appearance_setting", hasText(activity.getString(R.string.color_random)))
