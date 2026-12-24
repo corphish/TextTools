@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
@@ -25,6 +24,7 @@ import com.tabotabo.ui.color.rememberHueState
 import com.tabotabo.ui.layout.TabotaboDimensions
 import com.tabotabo.ui.theme.SystemBarsAppearance
 import com.tabotabo.ui.theme.TabotaboTheme
+import kotlin.random.Random
 
 /**
  * App dimensions: Tabotabo's defaults with narrower side margins between the content and the
@@ -40,8 +40,9 @@ private val AppDimensions = TabotaboDimensions(
 )
 
 /**
- * Hue state of the enclosing [QuickToolsTheme], e.g. for a "Shuffle colors" button.
- * Shuffling it recolors the screen and, under [AppTheme], is saved for the session.
+ * Hue state of the enclosing [QuickToolsTheme], e.g. for color settings. Changing it recolors the
+ * screen it is on; to keep the change and recolor the app's other screens, it has to be reported
+ * to the settings.
  */
 val LocalHueState = staticCompositionLocalOf<HueState> {
     error("LocalHueState is only available inside QuickToolsTheme")
@@ -50,8 +51,7 @@ val LocalHueState = staticCompositionLocalOf<HueState> {
 /**
  * App theme for activities. Reads the appearance and hue for the hosting activity from
  * [ThemeViewModel] and applies them through [QuickToolsTheme], using a single [HueState] whose
- * hue follows the [viewModel]. Hue changes made by the UI (e.g. "Shuffle colors") are reported
- * back to the [viewModel].
+ * hue follows the [viewModel].
  *
  * Requires a Hilt entry point (`@AndroidEntryPoint`) activity; previews should use
  * [QuickToolsTheme] directly.
@@ -66,22 +66,33 @@ fun AppTheme(
 ) {
     val appearance by viewModel.appearance.collectAsState()
     val hue by viewModel.hue.collectAsState()
+    val customHue by viewModel.customHue.collectAsState()
+    val isCustom = hue == customHue
     // One HueState for the whole lifetime, so light/dark switches keep the same colors
-    val hueState = remember { HueState(Hue(hue)) }
+    val hueState = remember { HueState(Hue(hue)).apply { show(hue, isCustom) } }
 
-    LaunchedEffect(hue) {
-        if (hueState.hue.degrees != hue) hueState.hue = Hue(hue)
-    }
-
-    LaunchedEffect(hueState) {
-        snapshotFlow { hueState.hue.degrees }.collect(viewModel::onHueChanged)
-    }
+    LaunchedEffect(hue, isCustom) { hueState.show(hue, isCustom) }
 
     QuickToolsTheme(
         darkTheme = appearance.isDark ?: isSystemInDarkTheme(),
         hueState = hueState,
         content = content
     )
+}
+
+/** Always picks 0, so [HueState.shuffle] with no minimum distance keeps the current hue. */
+private object NoRandomness : Random() {
+    override fun nextBits(bitCount: Int) = 0
+}
+
+/**
+ * Shows the hue [degrees] as the user's own choice when [isCustom], or else as a random one, which
+ * is what color settings name it.
+ */
+internal fun HueState.show(degrees: Float, isCustom: Boolean) {
+    hue = Hue(degrees)
+    // Setting a hue makes it a custom one. Only a shuffle makes it random, so shuffle by nothing
+    if (!isCustom) shuffle(NoRandomness, minDistance = 0f)
 }
 
 /**

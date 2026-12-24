@@ -19,7 +19,7 @@ import javax.inject.Inject
  * 1. [Constants.INTENT_HUE]: the screen was opened from another screen of the app (simulation,
  *    the single-option picker, or a tool continuing to the next step), so it keeps that hue.
  * 2. [Intent.EXTRA_PROCESS_TEXT] without a hue: a tool opened from another app's text selection
- *    menu, which gets a new random hue.
+ *    menu, which gets the user's own hue, or a new random one when there is none.
  * 3. Otherwise: the app's own screens, which share the session hue.
  * Hues from 1 and 2 are kept for the activity's lifetime, including configuration changes.
  */
@@ -31,23 +31,16 @@ class ThemeViewModel @Inject constructor(
     // Other apps can send any extras, so only accept a finite Float as an inherited hue
     private val inheritedHue = (savedStateHandle.get<Any?>(Constants.INTENT_HUE) as? Float)?.takeIf { it.isFinite() }
 
-    private val _toolHue: MutableStateFlow<Float>? = when {
-        inheritedHue != null -> MutableStateFlow(inheritedHue)
-        savedStateHandle.contains(Intent.EXTRA_PROCESS_TEXT) -> MutableStateFlow(themeUseCase.newToolHue())
-        else -> null
-    }
-
     /** The user's appearance choice. */
     val appearance: StateFlow<Appearance> = themeUseCase.appearance
 
     /** Hue in degrees for this activity. */
-    val hue: StateFlow<Float> = _toolHue ?: themeUseCase.sessionHue
-
-    /**
-     * Records a hue change made by the UI (e.g. "Shuffle colors"), so it is kept for this tool
-     * launch or shared with the rest of the session.
-     */
-    fun onHueChanged(degrees: Float) {
-        _toolHue?.let { it.value = degrees } ?: themeUseCase.setSessionHue(degrees)
+    val hue: StateFlow<Float> = when {
+        inheritedHue != null -> MutableStateFlow(inheritedHue)
+        savedStateHandle.contains(Intent.EXTRA_PROCESS_TEXT) -> MutableStateFlow(themeUseCase.newToolHue())
+        else -> themeUseCase.sessionHue
     }
+
+    /** Hue the user picked for the whole app, or null when colors are random. */
+    val customHue: StateFlow<Float?> = themeUseCase.customHue
 }

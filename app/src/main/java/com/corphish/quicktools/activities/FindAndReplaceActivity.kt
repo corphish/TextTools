@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -44,13 +47,10 @@ import com.corphish.quicktools.data.FindReplaceHistoryEntry
 import com.corphish.quicktools.data.FindReplaceRule
 import com.corphish.quicktools.data.WalkthroughTargets
 import com.corphish.quicktools.data.Walkthroughs
-import com.corphish.quicktools.ui.common.AppBottomSheet
 import com.corphish.quicktools.ui.common.AppScreenHeader
 import com.corphish.quicktools.ui.common.AppScreenScaffold
 import com.corphish.quicktools.ui.common.AppTextField
 import com.corphish.quicktools.ui.common.ButtonIcon
-import com.corphish.quicktools.ui.common.CheckButtonGroup
-import com.corphish.quicktools.ui.common.CheckOption
 import com.corphish.quicktools.ui.common.FocusedFirstWord
 import com.corphish.quicktools.ui.common.FormDialog
 import com.corphish.quicktools.ui.common.PillIconButton
@@ -66,9 +66,13 @@ import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.IconAction
 import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.button.SecondaryButton
+import com.tabotabo.ui.surface.TabotaboBottomSheet
+import com.tabotabo.ui.surface.TabotaboBottomSheetMultipleOptionSelector
 import com.tabotabo.ui.surface.TabotaboCard
+import com.tabotabo.ui.text.EmphasisText
 import com.tabotabo.ui.text.Subtitle
 import com.tabotabo.ui.theme.TabotaboTheme
+import com.tabotabo.ui.typography.EmphasisWeights
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -313,6 +317,17 @@ fun FindAndReplace(
 }
 
 /**
+ * An option of the [MatchingOptionsSheet].
+ *
+ * @property label String resource of the option's label.
+ */
+private enum class MatchingOption(@StringRes val label: Int) {
+    IGNORE_CASE(R.string.ignore_case),
+    WHOLE_WORD(R.string.whole_word),
+    REGEX(R.string.use_regex),
+}
+
+/**
  * Bottom sheet with the options that control how the find text is matched.
  *
  * @param ignoreCase Whether matching ignores case.
@@ -334,20 +349,25 @@ fun MatchingOptionsSheet(
     onDismiss: () -> Unit,
 ) {
     val title = stringResource(R.string.matching_options)
+    val labels = MatchingOption.entries.associateWith { stringResource(it.label) }
 
-    AppBottomSheet(
-        title = { FocusedFirstWord(title) },
-        onDismiss = onDismiss,
+    TabotaboBottomSheetMultipleOptionSelector(
+        onDismissRequest = onDismiss,
+        options = MatchingOption.entries,
+        selected = buildSet {
+            if (ignoreCase) add(MatchingOption.IGNORE_CASE)
+            if (wholeWord) add(MatchingOption.WHOLE_WORD)
+            if (useRegex) add(MatchingOption.REGEX)
+        },
+        onSelectionChange = {
+            onIgnoreCaseChange(MatchingOption.IGNORE_CASE in it)
+            onWholeWordChange(MatchingOption.WHOLE_WORD in it)
+            onUseRegexChange(MatchingOption.REGEX in it)
+        },
+        label = { labels.getValue(it) },
         modifier = Modifier.testTag("matching_options_sheet"),
-    ) {
-        CheckButtonGroup(
-            options = listOf(
-                CheckOption(stringResource(R.string.ignore_case), ignoreCase, onIgnoreCaseChange, "ignore_case_button"),
-                CheckOption(stringResource(R.string.whole_word), wholeWord, onWholeWordChange, "whole_word_button"),
-                CheckOption(stringResource(R.string.use_regex), useRegex, onUseRegexChange, "regex_button"),
-            )
-        )
-    }
+        closeText = stringResource(R.string.done),
+    ) { FocusedFirstWord(title) }
 }
 
 /**
@@ -556,7 +576,8 @@ private const val SUMMARY_MAX_LINES = 2
 
 /**
  * Bottom sheet with the saved filters and the recent history of Find and Replace. Tapping a
- * filter or a recent entry applies it and closes the sheet.
+ * filter or a recent entry applies it and closes the sheet. The close button stays in view while
+ * the rest scrolls.
  *
  * @param filters Saved filters, in the order to show them.
  * @param history Recent entries, most recent first.
@@ -581,67 +602,89 @@ fun SavedRulesSheet(
     onDismiss: () -> Unit,
 ) {
     val title = stringResource(R.string.saved_filters)
+    val spacing = TabotaboTheme.dimensions.spacing
 
-    AppBottomSheet(
-        title = { FocusedFirstWord(title) },
-        onDismiss = onDismiss,
+    TabotaboBottomSheet(
+        onDismissRequest = onDismiss,
         modifier = Modifier.testTag("saved_rules_sheet"),
-    ) { close ->
+        scrollable = false,
+    ) { dismiss ->
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(spacing.m),
+        ) {
+            EmphasisText(
+                style = TabotaboTheme.typography.headlineSmall,
+                modifier = Modifier.padding(bottom = spacing.xs),
+                weights = EmphasisWeights.Title,
+            ) { FocusedFirstWord(title) }
+
+            SecondaryButton(
+                text = stringResource(R.string.save_current_as_filter),
+                onClick = onSaveCurrent,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("save_current_filter_button"),
+                enabled = canSaveCurrent,
+                leadingIcon = { ButtonIcon(R.drawable.ic_bookmark) },
+            )
+
+            SectionLabel(stringResource(R.string.filters))
+            if (filters.isEmpty()) {
+                Subtitle(text = stringResource(R.string.no_saved_filters), maxLines = Int.MAX_VALUE)
+            }
+            filters.forEach { filter ->
+                RuleCard(
+                    title = filter.name,
+                    rule = filter.rule,
+                    onClick = {
+                        onApply(filter.rule)
+                        dismiss()
+                    },
+                    modifier = Modifier.testTag("filter_card"),
+                ) {
+                    IconAction(onClick = { onRename(filter) }, contentDescription = stringResource(R.string.edit)) {
+                        ButtonIcon(R.drawable.ic_edit)
+                    }
+                    IconAction(onClick = { onDelete(filter) }, contentDescription = stringResource(R.string.delete)) {
+                        ButtonIcon(R.drawable.ic_delete)
+                    }
+                }
+            }
+
+            SectionLabel(stringResource(R.string.recent))
+            if (history.isEmpty()) {
+                Subtitle(text = stringResource(R.string.no_recent_searches), maxLines = Int.MAX_VALUE)
+            }
+            history.forEach { entry ->
+                RuleCard(
+                    title = null,
+                    rule = entry.rule,
+                    onClick = {
+                        onApply(entry.rule)
+                        dismiss()
+                    },
+                    modifier = Modifier.testTag("history_card"),
+                ) {
+                    IconAction(
+                        onClick = { onSaveFromHistory(entry.rule) },
+                        contentDescription = stringResource(R.string.save_as_filter),
+                    ) {
+                        ButtonIcon(R.drawable.ic_bookmark)
+                    }
+                }
+            }
+        }
+
         SecondaryButton(
-            text = stringResource(R.string.save_current_as_filter),
-            onClick = onSaveCurrent,
+            text = stringResource(R.string.done),
+            onClick = dismiss,
             modifier = Modifier
                 .fillMaxWidth()
-                .testTag("save_current_filter_button"),
-            enabled = canSaveCurrent,
-            leadingIcon = { ButtonIcon(R.drawable.ic_bookmark) },
+                .padding(top = spacing.l),
         )
-
-        SectionLabel(stringResource(R.string.filters))
-        if (filters.isEmpty()) {
-            Subtitle(text = stringResource(R.string.no_saved_filters), maxLines = Int.MAX_VALUE)
-        }
-        filters.forEach { filter ->
-            RuleCard(
-                title = filter.name,
-                rule = filter.rule,
-                onClick = {
-                    onApply(filter.rule)
-                    close()
-                },
-                modifier = Modifier.testTag("filter_card"),
-            ) {
-                IconAction(onClick = { onRename(filter) }, contentDescription = stringResource(R.string.edit)) {
-                    ButtonIcon(R.drawable.ic_edit)
-                }
-                IconAction(onClick = { onDelete(filter) }, contentDescription = stringResource(R.string.delete)) {
-                    ButtonIcon(R.drawable.ic_delete)
-                }
-            }
-        }
-
-        SectionLabel(stringResource(R.string.recent))
-        if (history.isEmpty()) {
-            Subtitle(text = stringResource(R.string.no_recent_searches), maxLines = Int.MAX_VALUE)
-        }
-        history.forEach { entry ->
-            RuleCard(
-                title = null,
-                rule = entry.rule,
-                onClick = {
-                    onApply(entry.rule)
-                    close()
-                },
-                modifier = Modifier.testTag("history_card"),
-            ) {
-                IconAction(
-                    onClick = { onSaveFromHistory(entry.rule) },
-                    contentDescription = stringResource(R.string.save_as_filter),
-                ) {
-                    ButtonIcon(R.drawable.ic_bookmark)
-                }
-            }
-        }
     }
 }
 

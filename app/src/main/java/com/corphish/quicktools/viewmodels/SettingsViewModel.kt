@@ -120,6 +120,14 @@ class SettingsViewModel @Inject constructor(
         themeUseCase.setAppearance(appearance)
     }
 
+    /**
+     * Applies the hue the user chose, in [degrees]. It is kept for future launches when it
+     * [isCustom]; otherwise it is a random one and colors stay random.
+     */
+    fun updateHue(degrees: Float, isCustom: Boolean) {
+        themeUseCase.setHue(degrees, isCustom)
+    }
+
     fun clearAllTemplates() {
         manageTemplatesUseCase.clearAllTemplates()
     }

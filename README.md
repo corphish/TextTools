@@ -32,7 +32,7 @@ The above features are provided as context menu options on selected text. Text T
 - In all cases, users can choose which options they would want to see in the context. If a certain feature is not useful to a user, they can deselect it in the app and that option will not appear in the context menu (for "Multiple options") or in the dialog that presents the supported options (in case of "Single option").
 - Every tool can be tried from within the app using "Simulate" on the main screen.
 - Most screens show short guided tips the first time they are opened. The tips can be shown again from Settings.
-- The app can follow the system's light/dark setting or use a fixed one. It gets a fresh color scheme every time it is opened, which can also be shuffled from Settings.
+- The app can follow the system's light/dark setting or use a fixed one. It gets a fresh color scheme every time it is opened, unless you pick a color of your own in Settings.
 - All screens adapt to portrait and landscape; in landscape, most tools show the content on the left and the controls on the right.
 
 ### Development methods

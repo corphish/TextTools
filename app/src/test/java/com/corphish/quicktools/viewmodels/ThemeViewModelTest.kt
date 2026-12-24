@@ -19,11 +19,13 @@ class ThemeViewModelTest {
     private val themeUseCase: ThemeUseCase = mockk(relaxed = true)
     private val appearance = MutableStateFlow(Appearance.LIGHT)
     private val sessionHue = MutableStateFlow(90f)
+    private val customHue = MutableStateFlow<Float?>(null)
 
     @Before
     fun setUp() {
         every { themeUseCase.appearance } returns appearance
         every { themeUseCase.sessionHue } returns sessionHue
+        every { themeUseCase.customHue } returns customHue
         every { themeUseCase.newToolHue() } returns 270f
     }
 
@@ -45,23 +47,21 @@ class ThemeViewModelTest {
     }
 
     @Test
-    fun testAppLaunch_HueChangeUpdatesSession() {
-        appLaunch().onHueChanged(10f)
-        verify { themeUseCase.setSessionHue(10f) }
+    fun testCustomHue() {
+        assertSame(customHue, appLaunch().customHue)
     }
 
     @Test
-    fun testToolLaunch_UsesNewRandomHue() {
+    fun testToolLaunch_UsesNewToolHue() {
         assertEquals(270f, toolLaunch().hue.value, 0f)
     }
 
     @Test
-    fun testToolLaunch_HueChangeStaysLocal() {
+    fun testToolLaunch_KeepsItsHueWhenSessionChanges() {
         val viewModel = toolLaunch()
-        viewModel.onHueChanged(10f)
+        sessionHue.value = 10f
 
-        assertEquals(10f, viewModel.hue.value, 0f)
-        verify(exactly = 0) { themeUseCase.setSessionHue(any()) }
+        assertEquals(270f, viewModel.hue.value, 0f)
     }
 
     @Test
@@ -73,15 +73,6 @@ class ThemeViewModelTest {
 
         assertEquals(42f, viewModel.hue.value, 0f)
         verify(exactly = 0) { themeUseCase.newToolHue() }
-    }
-
-    @Test
-    fun testInheritedHue_ChangeStaysLocal() {
-        val viewModel = ThemeViewModel(SavedStateHandle(mapOf(Constants.INTENT_HUE to 42f)), themeUseCase)
-        viewModel.onHueChanged(10f)
-
-        assertEquals(10f, viewModel.hue.value, 0f)
-        verify(exactly = 0) { themeUseCase.setSessionHue(any()) }
     }
 
     @Test

@@ -136,4 +136,13 @@ class SettingsViewModelTest {
         viewModel.updateAppearance(Appearance.LIGHT)
         verify { themeUseCase.setAppearance(Appearance.LIGHT) }
     }
+
+    @Test
+    fun testUpdateHue() {
+        viewModel.updateHue(120f, isCustom = true)
+        verify { themeUseCase.setHue(120f, true) }
+
+        viewModel.updateHue(30f, isCustom = false)
+        verify { themeUseCase.setHue(30f, false) }
+    }
 }

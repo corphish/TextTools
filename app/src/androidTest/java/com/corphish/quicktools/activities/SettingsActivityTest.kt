@@ -1,5 +1,7 @@
 package com.corphish.quicktools.activities
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +28,26 @@ class SettingsActivityTest {
         hiltRule.inject()
     }
 
+    /** The node matching [matcher] inside the setting tagged [settingTag]. */
+    private fun onSetting(settingTag: String, matcher: SemanticsMatcher) =
+        composeTestRule.onNode(matcher and hasAnyAncestor(hasTestTag(settingTag)))
+
+    /** Opens the options sheet of the setting tagged [settingTag], picks [option] and closes the sheet. */
+    private fun pickOption(settingTag: String, @StringRes option: Int) {
+        val activity = composeTestRule.activity
+        onSetting(settingTag, hasContentDescription(activity.getString(R.string.edit)))
+            .performScrollTo()
+            .performClick()
+        composeTestRule.onNode(isSelectable() and hasText(activity.getString(option)))
+            .performClick()
+            .assertIsSelected()
+        composeTestRule.onNodeWithText(activity.getString(R.string.done))
+            .performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.onAllNodes(isSelectable()).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
     @Test
     fun testSettingsTitleIsDisplayed() {
         composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.title_activity_settings))
@@ -42,14 +64,9 @@ class SettingsActivityTest {
             .assertIsDisplayed()
 
         // Context menu mode is edited in a sheet; picking an option shows it as the current value
-        composeTestRule.onNodeWithTag("mode_edit_button")
-            .performScrollTo()
-            .performClick()
-        composeTestRule.onNodeWithTag("mode_option_1")
-            .performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("mode_value")
-            .assertTextEquals(composeTestRule.activity.getString(R.string.mode_multi_title))
+        pickOption("mode_setting", R.string.mode_multi_title)
+        onSetting("mode_setting", hasText(composeTestRule.activity.getString(R.string.mode_multi_title)))
+            .assertIsDisplayed()
     }
 
     @Test
@@ -59,18 +76,27 @@ class SettingsActivityTest {
             .assertIsDisplayed()
 
         // Edit opens the options sheet; picking dark shows it as the current value
-        composeTestRule.onNodeWithTag("appearance_edit_button")
-            .performClick()
-        composeTestRule.onNodeWithTag("appearance_sheet")
+        pickOption("appearance_setting", R.string.appearance_dark)
+        onSetting("appearance_setting", hasText(composeTestRule.activity.getString(R.string.appearance_dark)))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("appearance_option_2")
-            .performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("appearance_value")
-            .assertTextEquals(composeTestRule.activity.getString(R.string.appearance_dark))
+    }
 
-        composeTestRule.onNodeWithTag("appearance_shuffle_button")
-            .assertHasClickAction()
+    @Test
+    fun testColorSetting() {
+        val activity = composeTestRule.activity
+
+        // Touching the hue slider makes the color the user's own
+        onSetting("appearance_setting", hasContentDescription(activity.getString(R.string.color_hue)))
+            .performScrollTo()
+            .performTouchInput { click(center) }
+        onSetting("appearance_setting", hasText(activity.getString(R.string.color_custom)))
+            .assertIsDisplayed()
+
+        // Shuffling makes it random again
+        onSetting("appearance_setting", hasContentDescription(activity.getString(R.string.shuffle_colors)))
+            .performClick()
+        onSetting("appearance_setting", hasText(activity.getString(R.string.color_random)))
+            .assertIsDisplayed()
     }
 
     @Test
@@ -79,14 +105,9 @@ class SettingsActivityTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("result_handling_edit_button")
-            .performScrollTo()
-            .performClick()
-        composeTestRule.onNodeWithTag("result_handling_option_1")
-            .performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("result_handling_value")
-            .assertTextEquals(composeTestRule.activity.getString(R.string.eval_mode_result))
+        pickOption("result_handling_setting", R.string.eval_mode_result)
+        onSetting("result_handling_setting", hasText(composeTestRule.activity.getString(R.string.eval_mode_result)))
+            .assertIsDisplayed()
     }
 
     @Test
@@ -95,12 +116,18 @@ class SettingsActivityTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.prepend_country_code_title))
+        val title = composeTestRule.activity.getString(R.string.prepend_country_code_title)
+        composeTestRule.onNodeWithText(title)
             .assertIsDisplayed()
-        
-        // Test toggling the switch area
-        composeTestRule.onNodeWithText(composeTestRule.activity.getString(R.string.prepend_country_code_title))
-            .performClick()
+
+        // The switch is described by its title; tapping it twice turns it one way and back
+        val switch = composeTestRule.onNode(isToggleable() and hasContentDescription(title))
+            .performScrollTo()
+        val initial = switch.fetchSemanticsNode().config[SemanticsProperties.ToggleableState]
+        switch.performClick()
+        switch.assert(!SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, initial))
+        switch.performClick()
+        switch.assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, initial))
     }
 
     @Test

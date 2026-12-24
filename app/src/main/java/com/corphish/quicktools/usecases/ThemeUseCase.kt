@@ -9,6 +9,7 @@ import javax.inject.Inject
  * Resolves the theme inputs for a screen.
  *
  * Hue rules:
+ * - A hue the user picked is used everywhere, in every launch. Without one, colors are random:
  * - The app's own screens (main, settings, on-boarding, simulation) share one session hue.
  * - Every tool launched with text to process gets its own random hue.
  */
@@ -28,11 +29,22 @@ class ThemeUseCase @Inject constructor(
     val sessionHue: StateFlow<Float>
         get() = themeRepository.sessionHue
 
-    /** Updates the session hue, e.g. after the user shuffles colors. */
-    fun setSessionHue(degrees: Float) {
+    /** Hue the user picked for the whole app, or null when colors are random. */
+    val customHue: StateFlow<Float?>
+        get() = themeRepository.customHue
+
+    /**
+     * Applies a color the user chose in the settings to the app's own screens.
+     *
+     * @param degrees Hue to use from now on.
+     * @param isCustom Whether to keep the hue for future launches and tools too. When false it is
+     * a random one, which only lasts for this session.
+     */
+    fun setHue(degrees: Float, isCustom: Boolean) {
+        themeRepository.setCustomHue(degrees.takeIf { isCustom })
         themeRepository.setSessionHue(degrees)
     }
 
-    /** Returns a fresh random hue for a newly launched tool. */
-    fun newToolHue(): Float = themeRepository.randomHue()
+    /** Returns the hue for a newly launched tool: the user's own, or else a fresh random one. */
+    fun newToolHue(): Float = themeRepository.customHue.value ?: themeRepository.randomHue()
 }

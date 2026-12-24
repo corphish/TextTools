@@ -5,18 +5,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -28,10 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.corphish.quicktools.R
 import com.tabotabo.ui.theme.TabotaboTheme
 
 /** Size of icons shown inside buttons and icon actions. */
@@ -59,115 +49,8 @@ fun ButtonIcon(
 }
 
 
-/** Border width of [CheckButton]. */
-private val CheckButtonBorderWidth = 2.dp
-
-/** Minimum height of [CheckButton], which keeps it comfortably tappable. */
-private val CheckButtonMinHeight = 48.dp
-
-/**
- * Checkbox drawn as a full-width rounded button. Unchecked it has a normal outline and text;
- * checked it has a primary outline and text and a tick at its end. The text is bold and
- * left-aligned in both states, and the tick's space is always reserved, so toggling does not
- * shift it.
- *
- * @param text Label of the option.
- * @param checked Whether the option is on.
- * @param onCheckedChange Called with the new state when tapped.
- * @param modifier Modifier for the button.
- */
-@Composable
-fun CheckButton(
-    text: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OptionButton(
-        text = text,
-        active = checked,
-        modifier = modifier,
-        behavior = Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
-    )
-}
-
-/**
- * One option of a single choice, drawn like a [CheckButton]: the selected option has a primary
- * outline and text and a tick at its end.
- *
- * @param text Label of the option.
- * @param selected Whether the option is the chosen one.
- * @param onClick Called when tapped.
- * @param modifier Modifier for the button.
- */
-@Composable
-fun ChoiceButton(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OptionButton(
-        text = text,
-        active = selected,
-        modifier = modifier,
-        behavior = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-    )
-}
-
-/**
- * Shared look of [CheckButton] and [ChoiceButton]: a full-width outlined rounded row with a bold
- * left-aligned label and a tick at its end, shown only while [active].
- *
- * @param text Label of the option.
- * @param active Whether the option is on / chosen.
- * @param modifier Modifier for the button.
- * @param behavior Click and semantics behaviour (toggleable or selectable), applied inside the
- * button's clip and outline.
- */
-@Composable
-private fun OptionButton(
-    text: String,
-    active: Boolean,
-    modifier: Modifier,
-    behavior: Modifier,
-) {
-    val colors = TabotaboTheme.colors
-    val shape = RoundedCornerShape(TabotaboTheme.dimensions.cardCorner)
-    val contentColor by animateColorAsState(if (active) colors.primary else colors.accent, label = "optionButtonContent")
-    val borderColor by animateColorAsState(if (active) colors.primary else colors.outlineStrong, label = "optionButtonBorder")
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = CheckButtonMinHeight)
-            .clip(shape)
-            .then(behavior)
-            .border(CheckButtonBorderWidth, borderColor, shape)
-            .padding(horizontal = TabotaboTheme.dimensions.spacing.l),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = text,
-            style = TabotaboTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = contentColor,
-            textAlign = TextAlign.Start,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = TabotaboTheme.dimensions.spacing.m),
-        )
-        // Always laid out, only hidden, so the text never moves
-        Icon(
-            painterResource(R.drawable.ic_done),
-            contentDescription = null,
-            modifier = Modifier
-                .size(ButtonIconSize)
-                .alpha(if (active) 1f else 0f),
-            tint = contentColor,
-        )
-    }
-}
-
+/** Border width of [PillIconButton]. */
+private val PillIconButtonBorderWidth = 2.dp
 
 /** Minimum height of [PillIconButton], which keeps it tappable while staying small. */
 private val PillIconButtonMinHeight = 48.dp
@@ -207,46 +90,10 @@ fun PillIconButton(
             .alpha(if (enabled) 1f else PILL_ICON_BUTTON_DISABLED_ALPHA)
             .clip(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .border(CheckButtonBorderWidth, borderColor, shape)
+            .border(PillIconButtonBorderWidth, borderColor, shape)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
         ButtonIcon(icon, tint = contentColor)
-    }
-}
-
-/**
- * Full-width, fully rounded outlined button with a bold primary label, for dismissing or
- * confirming a small surface such as a bottom sheet.
- *
- * @param text Label of the button.
- * @param onClick Called when tapped.
- * @param modifier Modifier for the button.
- */
-@Composable
-fun PillButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val primary = TabotaboTheme.colors.primary
-    val shape = CircleShape
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = CheckButtonMinHeight)
-            .clip(shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .border(CheckButtonBorderWidth, primary, shape)
-            .padding(horizontal = TabotaboTheme.dimensions.spacing.l),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = TabotaboTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = primary,
-            textAlign = TextAlign.Center,
-        )
     }
 }

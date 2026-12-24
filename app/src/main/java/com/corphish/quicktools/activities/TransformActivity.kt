@@ -16,14 +16,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
@@ -44,7 +42,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +69,7 @@ import com.corphish.quicktools.viewmodels.ThemeViewModel
 import com.tabotabo.ui.button.PrimaryButton
 import com.tabotabo.ui.button.SecondaryButton
 import com.tabotabo.ui.button.TabotaboButtonDefaults
+import com.tabotabo.ui.button.TabotaboIconButton
 import com.tabotabo.ui.layout.ScreenScaffold
 import com.tabotabo.ui.surface.TabotaboCard
 import com.tabotabo.ui.theme.TabotaboTheme
@@ -114,9 +112,6 @@ class TransformActivity : ComponentActivity() {
         }
     }
 }
-
-/** Padding around the preview toggle's icon. */
-private val PreviewTogglePadding = 14.dp
 
 /** Minimum time between two "preview is read-only" toasts, in milliseconds. */
 private const val READ_ONLY_TOAST_INTERVAL_MS = 2000L
@@ -319,10 +314,8 @@ private fun TransformToolbar(
 }
 
 /**
- * Square eye button that switches between the original (unselected, outlined) and the
- * preview (selected, filled with the primary color). It is as wide as its icon and padding:
- * buttons in the scaffold's actions are stretched to the full width, so a box sized to the
- * button's intrinsic width holds it to that.
+ * Eye button that switches between the original (unselected, outlined) and the preview (selected,
+ * filled with the primary color).
  *
  * @param selected Whether the preview is shown.
  * @param onSelectedChange Called with the new state when tapped.
@@ -335,25 +328,19 @@ private fun PreviewToggle(
     modifier: Modifier = Modifier,
 ) {
     val colors = TabotaboTheme.colors
-    val description = stringResource(R.string.preview)
     val buttonColors = if (selected) {
         TabotaboButtonDefaults.primaryColors().copy(container = colors.primary, content = colors.onPrimary)
     } else {
         TabotaboButtonDefaults.secondaryColors()
     }
 
-    Box(modifier.width(IntrinsicSize.Min)) {
-        SecondaryButton(
-            onClick = { onSelectedChange(!selected) },
-            modifier = Modifier.semantics {
-                contentDescription = description
-                this.selected = selected
-            },
-            colors = buttonColors,
-            contentPadding = PaddingValues(PreviewTogglePadding),
-        ) {
-            ButtonIcon(R.drawable.ic_visibility)
-        }
+    TabotaboIconButton(
+        onClick = { onSelectedChange(!selected) },
+        contentDescription = stringResource(R.string.preview),
+        modifier = modifier.semantics { this.selected = selected },
+        colors = buttonColors,
+    ) {
+        ButtonIcon(R.drawable.ic_visibility)
     }
 }
 

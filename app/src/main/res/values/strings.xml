@@ -316,6 +316,14 @@
     <string name="appearance_light">Light</string>
     <string name="appearance_dark">Dark</string>
     <string name="shuffle_colors">Shuffle colors</string>
+    <string name="color_title">Color</string>
+    <string name="color_desc">A new color every launch, or one you choose.</string>
+    <string name="color_random">Random</string>
+    <string name="color_custom">My choice</string>
+    <string name="color_hue">Hue</string>
+    <string name="edit_color">Edit color</string>
+    <string name="switch_on">On</string>
+    <string name="switch_off">Off</string>
     <string name="manage_templates">Manage templates</string>
     <string name="preview_read_only">Turn off the preview to edit the text</string>
     <string name="walkthrough_step_count">%1$d of %2$d</string>

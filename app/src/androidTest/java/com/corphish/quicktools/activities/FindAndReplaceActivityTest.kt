@@ -78,7 +78,7 @@ class FindAndReplaceActivityTest {
             // Let's toggle ignore case to be sure
             composeTestRule.onNodeWithTag("matching_options_button")
                 .performClick()
-            composeTestRule.onNodeWithTag("ignore_case_button")
+            composeTestRule.onNode(isToggleable() and hasText("Ignore case"))
                 .performClick()
 
             // Close the sheet again, as its scrim would block the screen behind it
@@ -196,7 +196,7 @@ class FindAndReplaceActivityTest {
                 .performClick()
             composeTestRule.onNodeWithText("Matching Options", substring = true)
                 .assertIsDisplayed()
-            composeTestRule.onNodeWithTag("whole_word_button")
+            composeTestRule.onNode(isToggleable() and hasText("Whole word"))
                 .performClick()
                 .assertIsOn()
 

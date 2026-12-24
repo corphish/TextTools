@@ -8,6 +8,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -26,8 +27,10 @@ class ThemeRepositoryImplTest {
         every { themeFunctions.randomHue(any()) } returnsMany listOf(120f, 300f)
     }
 
-    private fun createRepository(storedAppearance: String?): ThemeRepositoryImpl {
+    private fun createRepository(storedAppearance: String?, storedHue: Float? = null): ThemeRepositoryImpl {
         every { sharedPreferences.getString("appearance", null) } returns storedAppearance
+        every { sharedPreferences.contains("custom_hue") } returns (storedHue != null)
+        every { sharedPreferences.getFloat("custom_hue", any()) } returns (storedHue ?: 0f)
         return ThemeRepositoryImpl(context, themeFunctions)
     }
 
@@ -58,6 +61,37 @@ class ThemeRepositoryImplTest {
     @Test
     fun testSessionHue_StartsRandom() {
         assertEquals(120f, createRepository(null).sessionHue.value, 0f)
+    }
+
+    @Test
+    fun testCustomHue_NullWhenUnset() {
+        assertNull(createRepository(null).customHue.value)
+    }
+
+    @Test
+    fun testCustomHue_ReadsStoredValueAndStartsSessionWithIt() {
+        val repository = createRepository(null, storedHue = 210f)
+
+        assertEquals(210f, repository.customHue.value)
+        assertEquals(210f, repository.sessionHue.value, 0f)
+    }
+
+    @Test
+    fun testSetCustomHue_PersistsAndPublishes() {
+        val repository = createRepository(null)
+        repository.setCustomHue(75f)
+
+        verify { editor.putFloat("custom_hue", 75f) }
+        assertEquals(75f, repository.customHue.value)
+    }
+
+    @Test
+    fun testSetCustomHue_NullForgetsStoredValue() {
+        val repository = createRepository(null, storedHue = 210f)
+        repository.setCustomHue(null)
+
+        verify { editor.remove("custom_hue") }
+        assertNull(repository.customHue.value)
     }
 
     @Test
