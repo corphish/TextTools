@@ -51,4 +51,4 @@ Issues may be observed as in the contextual menu options may not be available in
 If you would like to contribute to this project by translating the various text shown in the app, you may do so by heading over to the [Crowdin Project](https://crowdin.com/project/text-tools).
 
 ### Support
-If you like my work and would like to support me, you can help to [buy me un gelato](https://www.paypal.com/paypalme/corphish).
+If you like my work and would like to support me, you can [sponsor me on GitHub](https://github.com/sponsors/corphish) or [buy me un gelato](https://www.paypal.com/paypalme/corphish) via PayPal.

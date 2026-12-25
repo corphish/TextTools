@@ -69,6 +69,8 @@
     <string name="previewed_text_truncated">Previewed result is truncated. Transformation will be applied to the entire selection.</string>
     <string name="donate">Donate</string>
     <string name="donate_msg">Do you like this app? If so, you can make a small donation. This helps to keep me motivated and work on this project to make it even better.</string>
+    <string name="github_sponsors" translatable="false">GitHub Sponsors</string>
+    <string name="paypal" translatable="false">PayPal</string>
     <string name="context_menu_save">[T\u00B2] Save</string>
     <string name="save_text_title">Save text</string>
     <string name="save_text_message">Save the selected text so that you can access it later</string>

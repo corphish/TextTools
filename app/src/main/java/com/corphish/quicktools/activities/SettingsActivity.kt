@@ -527,18 +527,28 @@ fun AppInfoSettings(
 }
 
 /**
- * Donation prompt with a button to the donation page.
+ * Donation prompt with buttons to the GitHub Sponsors and PayPal pages.
  *
- * @param uriHandler Opens the donation page.
+ * @param uriHandler Opens the donation pages.
  */
 @Composable
 fun DonateSettings(uriHandler: UriHandler) {
     SettingsGroup(title = R.string.donate, icon = R.drawable.ic_volunteer) {
         Subtitle(text = stringResource(id = R.string.donate_msg), maxLines = Int.MAX_VALUE)
-        PrimaryButton(
-            text = stringResource(id = R.string.donate),
-            onClick = { uriHandler.openUri(Constants.DONATE_LINK) },
-            leadingIcon = { ButtonIcon(R.drawable.ic_volunteer) },
-        )
+        // Side by side; labels that don't fit scroll as a marquee
+        Row(horizontalArrangement = Arrangement.spacedBy(TabotaboTheme.dimensions.spacing.s)) {
+            PrimaryButton(
+                text = stringResource(id = R.string.github_sponsors),
+                onClick = { uriHandler.openUri(Constants.GITHUB_SPONSORS_LINK) },
+                modifier = Modifier.weight(1f),
+                trailingIcon = { ButtonIcon(R.drawable.ic_open_in_new) },
+            )
+            SecondaryButton(
+                text = stringResource(id = R.string.paypal),
+                onClick = { uriHandler.openUri(Constants.PAYPAL_LINK) },
+                modifier = Modifier.weight(1f),
+                trailingIcon = { ButtonIcon(R.drawable.ic_open_in_new) },
+            )
+        }
     }
 }

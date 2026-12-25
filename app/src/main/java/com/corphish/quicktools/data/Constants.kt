@@ -15,7 +15,8 @@ object Constants {
     const val SOURCE_LINK = "https://github.com/corphish/TextTools/"
     const val CONTRIBUTORS_LINK = "${SOURCE_LINK}blob/main/CONTRIBUTORS.md"
     const val RELEASES_PAGE_LINK = "${SOURCE_LINK}releases"
-    const val DONATE_LINK = "https://www.paypal.com/paypalme/corphish"
+    const val GITHUB_SPONSORS_LINK = "https://github.com/sponsors/corphish"
+    const val PAYPAL_LINK = "https://www.paypal.com/paypalme/corphish"
     const val WHATSAPP_API_LINK = "https://wa.me/"
 
     // Intent to force copy instead of applying

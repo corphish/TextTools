@@ -183,10 +183,12 @@ class SettingsActivityTest {
             .performScrollTo()
             .assertIsDisplayed()
 
-        // Handle multiple "Donate" strings if present
-        composeTestRule.onAllNodesWithText(composeTestRule.activity.getString(R.string.donate))
-            .onFirst()
-            .performScrollTo()
-            .assertIsDisplayed()
+        // Both donation options are offered
+        listOf(R.string.github_sponsors, R.string.paypal).forEach { option ->
+            composeTestRule.onNodeWithText(composeTestRule.activity.getString(option))
+                .performScrollTo()
+                .assertIsDisplayed()
+                .assertHasClickAction()
+        }
     }
 }
